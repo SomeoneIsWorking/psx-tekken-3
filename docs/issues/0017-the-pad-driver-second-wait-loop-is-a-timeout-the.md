@@ -1,13 +1,19 @@
 ---
 id: 17
 title: The pad driver's second wait loop is a TIMEOUT the port cannot expire, because RCnt2 only moves at executor segment boundaries
-status: open
+status: resolved
 symptom: the product sits in FUN_80093478's second loop burning a whole per-turn budget and never returns
 state_items: S003,S004,S007,S008
 tags: re-first,pad,sio,rcnt2,cpu-executor,lightrec
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-10-28
 ---
+
+**Resolved by option (b).** Device reads now commit the segment's elapsed time:
+`commitDeviceClock` in psxport `runtime/cpu/lightrec_executor.cpp` feeds `lightrec_current_cycle_count`
+through `SegmentClockLedger::commitThrough` (`runtime/cpu/segment_clock.cpp`), so RCnt2 moves mid-segment.
+The units question was settled as instructions by the flat `kLightrecCyclesPerInstruction = 2`
+(psxport issue 0007, deferred). Issue 0018 records the pad loop returning in 6,526 cycles; S003 runs fights.
 
 ## Answer
 
@@ -107,7 +113,7 @@ exactly 20,100, which is `282244 mod 65536` — every executed instruction, acco
 `segmentCycleBudget` is normally also capped by `hostTurnTicksUntilDue`, but `registerHostTurn` is
 called by **no port in this workspace** — a grep across all ten titles' `game/` trees and the whole
 psxport tree returns nothing outside `runtime/psx/boot/host_turn.cpp` itself. With no registered core,
-`hostTurnTicksUntilDue` returns "[quote removed]", so a segment runs the whole per-turn budget. That
+`hostTurnTicksUntilDue` returns "no bound at all", so a segment runs the whole per-turn budget. That
 is checked here rather than assumed, because if a port did register a host turn the segment would be
 capped at one display field — still far longer than a guest's pad countdown, but a different number
 to quote.
@@ -135,7 +141,7 @@ equivalent, so the choice is named here rather than taken unilaterally:
 **The units question is the blocker for (b), and it is the operator's call, not mine.** The
 framework's clock is in *instructions*: `accountGuestInstructions` is fed
 `executedInstructionCount` (`executed_instructions + fallback_instructions`), and `runtime/psx/frame/timing.h` says so
-out loud — "[quote removed]". The only live counter
+out loud — "neither counter is yet a cycle-accurate R3000 model (issue 0007)". The only live counter
 Lightrec exposes is `lightrec_current_cycle_count`, which is in *cycles*, and the executor resets it
 to 0 at every segment start. Measured on this very call: 564,492 cycles for 282,244 instructions,
 so the two units differ by about 2x here. Adding the live cycle count to an instruction-based clock
@@ -186,7 +192,7 @@ completion be delivered is not established here and is the next run.**
    `runtime/cpu/lightrec_executor.cpp` (accounting boundary) with `runtime/psx/frame/timing.*` (the clock).
 2. **Then re-run this tool.** Its `segmented` arm is the forward-looking check: if (b) works, the
    `retail` arm should stop exhausting in the loop, and this tool **refuses** rather than reporting a
-   pass, because "[quote removed]" is a real change that needs the rest of the port re-verified
+   pass, because "the loop exits" is a real change that needs the rest of the port re-verified
    against it. Widen `judge()` only when that is what the tool is for.
 3. **Then re-measure the CD wait.** What a run must read, in this order:
    - `0x800AE228` and `0x800A8680` together with RCnt2, over **several** fields — a single sample is
