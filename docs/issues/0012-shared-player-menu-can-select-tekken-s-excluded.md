@@ -1,13 +1,20 @@
 ---
 id: 12
 title: Shared player menu can select Tekken's excluded native renderer
-status: investigating
+status: resolved
 symptom: After Tekken validates GTE at startup, the shared F1 renderer row can still cycle GTE to Native
 tags: rendering,configuration,framework,widescreen,scope
 state_items: S005
 created: 2026-08-26
-updated: 2026-08-27
+updated: 2026-12-05
 ---
+
+## Resolution (2026-12-05)
+
+Root cause: the title refused the Native renderer at startup while the shared menu cycled render paths on its
+own. Fix: the framework now has one renderer (psxport `bab9e001`, "one renderer, legacy interface deleted"; title side
+`91d76ed`): `psx::present::RenderPath` is only `Record` (the picture) and `Device` (the 4:3 reference), so there is no
+Native path for the menu to select.
 
 ## Root cause
 

@@ -1,13 +1,22 @@
 ---
 id: 11
 title: Native/Lightrec first-frame budget and loader frontier
-status: investigating
+status: resolved
 symptom: the first-frame mode call spans bounded guest turns; later loader and gameplay remain unverified
 state_items: S003,S004,S008
 tags: runtime,cd,title-loader,t3-04,sio
 created: 2026-08-25
-updated: 2026-10-14
+updated: 2026-12-05
 ---
+
+## Resolution (2026-12-05)
+
+Both halves of this frontier are closed. Root cause of the first-frame stop: mode 0's `0x800B0708` decompresses
+127 resources through `FUN_80031BFC` and cannot return inside one field's cycle budget. Fix: the frame-mode call
+keeps its outer return boundary and resumes across fields (`game/frame/finite_frame.cpp`; one-field turn in
+`ad9bf8d`/`1877826`). The loader stall was the pad wait loop's clock (issue 0017, resolved) and then the CD completion
+chain (issue 0020, fixed in `5f065e3` and `cdef03d`). The product now runs boot, the card, attract, menu, character
+select and fights (state S003 verified).
 
 ## Measured correction: the CD command path is not the missing owner
 

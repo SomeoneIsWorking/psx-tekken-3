@@ -1,11 +1,11 @@
 ---
 id: 14
 title: The GPU-queue timeout owner was armed from a field clock nothing in this product advances
-status: fixed
+status: resolved
 symptom: the native owner replacing FUN_8007E8F0/FUN_8007E924 could never time out, and the 21 real guest VSync queries aborted in the framework's protected handler
 tags: runtime,vsync,gpu-timeout,binary-fact
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-12-05
 ---
 
 **The guest facts, kept because they are measured from the image and expensive to re-derive.**

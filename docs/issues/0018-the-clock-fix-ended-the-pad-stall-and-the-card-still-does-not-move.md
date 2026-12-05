@@ -1,11 +1,11 @@
 ---
 id: 18
 title: The in-segment clock fix ended the pad stall — and the card still did not move
-status: open
+status: dead-end
 symptom: the pad wait loop returns and the product runs tens of thousands of fields, but 0x800A069F is still 1 in every sample
 tags: cd,completion,clock,dead-end
 created: 2026-09-28
-updated: 2026-09-29
+updated: 2026-12-05
 ---
 
 **Dead end, kept so the clock is not blamed again.** The guest clock now advances inside a segment:

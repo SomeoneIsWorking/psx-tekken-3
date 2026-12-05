@@ -1,3 +1,10 @@
+---
+id: 33
+title: Guest addresses from the decomp symbol map
+status: planned
+created: 2026-11-17
+---
+
 # 0033 — Guest addresses from the decomp symbol map
 
 The port reads guest addresses from the decomp's symbol map as generated constants, never a hand copy. Tekken 3's

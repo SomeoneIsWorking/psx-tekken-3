@@ -1,13 +1,20 @@
 ---
 id: 16
 title: The NAMCO PRESENTS card is mode 2 phase 8's CD-read wait, and it is left by copying one byte — not by input
-status: open
+status: resolved
 symptom: the product presents the card indefinitely; the natural reading is a menu waiting for a press
 state_items: S003,S007,S008
 tags: re-first,cd,loader,mode,card,input
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-12-05
 ---
+
+## Resolution (2026-12-05)
+
+Root cause: the card is mode 2 phase 8's CD-read wait (`0x800A069F`), and the title's CD overrides completed
+libcd commands inline so the class-2 completion never installed the sector callback. Fix: issue 0020
+(`5f065e3`, `cdef03d`): the guest's own libcd runs, ordered by `game/cd/sector_ready_order.cpp`. The card now leaves
+for the attract loop and menu (state S003), and Start leaves it through the guest's own route (state S012).
 
 ## Answer
 
