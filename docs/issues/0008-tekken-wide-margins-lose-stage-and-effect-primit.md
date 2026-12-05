@@ -1,13 +1,23 @@
 ---
 id: 8
 title: Tekken wide margins lose stage and effect primitives at retail culling bounds
-status: investigating
+status: resolved
 symptom: Tekken 3 widescreen shows missing stage tiles or effects in the added horizontal margins
 tags: rendering,widescreen,culling,tekken3
 state_items: S006,S007
 created: 2026-08-22
-updated: 2026-08-27
+updated: 2026-12-05
 ---
+
+## Resolution (2026-12-05)
+
+Root cause: the retail stage clipper `FUN_8006CC28` and effect clipper `FUN_8006E44C` drop primitives past
+x=368, and the stage-tile selector `FUN_8006D95C` is fed the retail 600/780 wedge from `FUN_8006D014`. Fix:
+`game/widescreen/widescreen.cpp` overrides both clippers to reject against the canvas columns (`b65ca3d`, canvas
+bounds in `42036d5`, effect GP0 word kept in `a9e5f07`), and `game/widescreen/stage_tile_wedge.cpp` widens the wedge
+in the tangent domain for the plan's projection (`f60e684`). The 16:9 intro scenes, attract demos and a warped VS
+fight draw stage geometry into both margins (state S007, issues 0025 and 0026). The one remaining margin gap, the
+round-start floor corners, is issue 0031.
 
 ## Root cause
 

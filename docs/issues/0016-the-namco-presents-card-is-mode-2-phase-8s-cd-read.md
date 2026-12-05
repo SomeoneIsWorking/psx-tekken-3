@@ -1,13 +1,20 @@
 ---
 id: 16
 title: The NAMCO PRESENTS card is mode 2 phase 8's CD-read wait, and it is left by copying one byte — not by input
-status: open
+status: resolved
 symptom: the product presents the card indefinitely; the natural reading is a menu waiting for a press
 state_items: S003,S007,S008
 tags: re-first,cd,loader,mode,card,input
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-12-05
 ---
+
+## Resolution (2026-12-05)
+
+Root cause: the card is mode 2 phase 8's CD-read wait (`0x800A069F`), and the title's CD overrides completed
+libcd commands inline so the class-2 completion never installed the sector callback. Fix: issue 0020
+(`5f065e3`, `cdef03d`): the guest's own libcd runs, ordered by `game/cd/sector_ready_order.cpp`. The card now leaves
+for the attract loop and menu (state S003), and Start leaves it through the guest's own route (state S012).
 
 ## Answer
 
@@ -252,12 +259,12 @@ address for exactly that.
 - **Pressing buttons to leave the card.** Phase 12 reads no controller port over 294 instructions,
   and the mode it installs is a byte mode 0 wrote before the card was ever drawn. A route that
   pressed Start would be compensating for nothing, and would look like progress.
-- **Clearing `0x800A069F` from the host.** That byte is the guest's own "[quote removed]"
+- **Clearing `0x800A069F` from the host.** That byte is the guest's own "a CD read is in flight"
   flag. Writing it skips the lifecycle under investigation, which is the shortcut issue 0011 already
   rules out.
 - **Treating the card as the mode-2 *entry* rather than its *phase 8*.** Modes 0 and 2 have been read
   as whole screens before; the phase halfword is a separate dispatch with its own 13-entry table, and
-  conflating them is what makes "[quote removed]" look plausible.
+  conflating them is what makes "the card waits for input" look plausible.
 - **Naming mode 3 from the 20-entry table.** A table of addresses is not the contents of the
   functions it points at, and 11 of those functions are not in the disc executable.
 

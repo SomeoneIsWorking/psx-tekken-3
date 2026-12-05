@@ -1,13 +1,21 @@
 ---
 id: 13
 title: Shared F1 menu exposes excluded fps60 interpolation to Tekken
-status: investigating
+status: resolved
 symptom: Tekken's F1 overlay presents and accepts a 60fps Interpolation toggle although the title target explicitly excludes fps60 and lerp
 tags: rendering,interpolation,configuration,framework,scope
 state_items: S005
 created: 2026-08-26
-updated: 2026-08-27
+updated: 2026-12-05
 ---
+
+## Resolution (2026-12-05)
+
+Root cause: the shared menu always declared the `fps60` row. Fix (psxport `f6a954d0`, `661866fc`):
+`Mods::reload` sets `fps60` only when `GameRuntime::interpolates()` is true and warns that it is refused otherwise,
+and `runtime/ui/mod_row_model.cpp` makes the `fps60` row available only when
+`temporalInterpolationSupported()`. Tekken's runtime keeps the default `interpolates() == false`; the state table
+(S005, S008) records the refusal seen in the running title.
 
 ## Root cause
 

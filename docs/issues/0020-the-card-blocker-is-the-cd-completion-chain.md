@@ -1,12 +1,12 @@
 ---
 id: 20
 title: The card's blocker is the CD completion chain, and the sector dispatch is armed but never runs
-status: fixed
+status: resolved
 symptom: the product presents the NAMCO PRESENTS card indefinitely; `0x800A069F` stays 1 in every run while mode is 2 and phase is 8
 state_items: S003
 tags: tekken3,cd-completion,blocker,sector-callback-dispatch
 created: 2026-09-29
-updated: 2026-10-09
+updated: 2026-12-05
 ---
 
 ## Resolution

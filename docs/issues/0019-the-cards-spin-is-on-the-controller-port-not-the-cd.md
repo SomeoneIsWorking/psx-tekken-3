@@ -1,11 +1,11 @@
 ---
 id: 19
 title: The card's spin was parked on the controller port on two zeros that were dead taps
-status: superseded
+status: dead-end
 symptom: the NAMCO PRESENTS card never leaves, and a note concluded the spin is on the SIO0 controller port because the sector-callback slot appeared to have no readers
 tags: tekken3,dead-tap,cd,sio
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-05
 ---
 
 **Superseded by issue 0020. Kept because the shape of the error is what must not be repeated.** The

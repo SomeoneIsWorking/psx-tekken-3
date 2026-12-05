@@ -1,18 +1,27 @@
 ---
 id: 11
 title: Native/Lightrec first-frame budget and loader frontier
-status: investigating
+status: resolved
 symptom: the first-frame mode call spans bounded guest turns; later loader and gameplay remain unverified
 state_items: S003,S004,S008
 tags: runtime,cd,title-loader,t3-04,sio
 created: 2026-08-25
-updated: 2026-10-14
+updated: 2026-12-05
 ---
+
+## Resolution (2026-12-05)
+
+Both halves of this frontier are closed. Root cause of the first-frame stop: mode 0's `0x800B0708` decompresses
+127 resources through `FUN_80031BFC` and cannot return inside one field's cycle budget. Fix: the frame-mode call
+keeps its outer return boundary and resumes across fields (`game/frame/finite_frame.cpp`; one-field turn in
+`ad9bf8d`/`1877826`). The loader stall was the pad wait loop's clock (issue 0017, resolved) and then the CD completion
+chain (issue 0020, fixed in `5f065e3` and `cdef03d`). The product now runs boot, the card, attract, menu, character
+select and fights (state S003 verified).
 
 ## Measured correction: the CD command path is not the missing owner
 
-The earlier text of this issue said "[quote removed]"
-, and the working hypothesis was therefore a missing CD-command override. **Both are now
+The earlier text of this issue said "the current title CD overrides do not own that `FUN_8008F08C`
+command path", and the working hypothesis was therefore a missing CD-command override. **Both are now
 measured false**, and the real cause is on the SIO controller port, not the CD.
 
 Measured on the shipping product (headless, silent, unpaced, live control endpoint, `tools/probe_loader_state.py`
@@ -33,7 +42,7 @@ The command path is therefore **owned**: `FUN_8008F08C` only enqueues into the e
 `0x800A3D78`, and the record is executed by `FUN_8008E8B8` -> `FUN_8008FB08` -> `FUN_8008FCC0`, whose
 only hardware call is `FUN_80083E4C(DAT_8009b734, DAT_8009b73c, 0, 1)` — and `FUN_80083E4C` is
 `kCdControl`, one of the six title overrides `installCdOverrides` already installs through
-`tekken3::guest::install`. `param_3` (the "[quote removed]" of the old text) is a **selector
+`tekken3::guest::install`. `param_3` (the "request-mode argument 6" of the old text) is a **selector
 into a 25-entry command-chain template jump table at `0x800387B0`** indexed by `param_3 - 3`, not a
 libcd async mode. Command `0xA0` is not a PlayStation CD command: it is the first payload byte of the
 chain's `CdGetID` record.
@@ -199,11 +208,11 @@ Lightrec product reached it. `FUN_80052A70` returns byte `0x800A069F`; its calle
 submitting command `0xA0` through `FUN_8008F08C` with request-mode argument `6` and callback
 `FUN_8006C26C`. The current title CD overrides do not own that `FUN_8008F08C` command path.
 
-> [quote removed]
-> [quote removed]
-> [quote removed]
-> [quote removed]
-> [quote removed]
+> **SUPERSEDED — see "Measured correction" above.** "request-mode argument 6" is a jump-table index
+> into the 25-entry chain template at `0x800387B0`, and the command path **is** owned: `FUN_8008F08C`
+> only enqueues, and the record is executed by `FUN_8008E8B8` -> `FUN_8008FB08` -> `FUN_8008FCC0` ->
+> `FUN_80083E4C`, which is the installed `kCdControl` override. The submission succeeds and the command
+> is issued; it cannot complete because an SIO0 status poll inside the VBlank ISR never exits.
 
 The callback chain distinguishes completion from error. `FUN_8006C26C` registers
 `FUN_8006C2A0` with `FUN_80091F38` only on class `2`. `FUN_8006C2A0` consumes one 0x800-byte

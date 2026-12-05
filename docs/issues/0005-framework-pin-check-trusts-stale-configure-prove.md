@@ -1,12 +1,19 @@
 ---
 id: 5
 title: Framework-pin check trusts stale configure provenance
-status: open
+status: resolved
 symptom: psxport_sync.py --check reports the recorded framework pin even after the live framework checkout moved and dirty framework sources were rebuilt
 tags: workflow,psxport,provenance,verification
 created: 2026-08-22
-updated: 2026-08-22
+updated: 2026-12-05
 ---
+
+## Resolution (2026-12-05)
+
+The pin and its check no longer exist. Root cause: `psxport_sync.py --check` took the configure-time
+`build/psxport_resolved.txt` SHA as the build's provenance. Fix: the pin was removed (`91d76ed`, "psxport fetched from
+main"; the local copy retired earlier in `564a8e8`): `external/psxport` is a relative symlink to the live workspace
+checkout, so there is no recorded framework SHA to go stale, and no `psxport_sync.py` remains in either repo.
 
 ## Evidence
 

@@ -1,13 +1,21 @@
 ---
 id: 15
 title: Tekken 3 widens to 492 from 368 and the added 62 columns on each side are black, because the only content the product reaches is the 4:3 title card
-status: open
+status: resolved
 symptom: No usable 4:3-versus-16:9 picture pair. The owner fires (`render_width=492` against `native_width=368`) and the widened frame's 62-column margins are 0.00% non-black with every column repeated.
 state_items: S005,S006,S007
 tags: widescreen,render,evidence,margin-census,title-card,vsync,cadence
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-12-05
 ---
+
+## Resolution (2026-12-05)
+
+The black margins were the 4:3 NAMCO PRESENTS card, the only frame the product reached then; a pillarboxed
+authored card is the correct picture (issue 0030, `eef047f`). Root cause of the missing 3D frame: the guest's CD
+completion chain never ran (issue 0020), fixed in `5f065e3`/`cdef03d`. With 3D frames reachable, the 16:9 margins
+carry projected stage geometry (issues 0023, 0025, 0026; state S007). The frame rate this issue left unmeasured is
+measured: one logic frame per field (state S008).
 
 ## Answer
 
@@ -148,7 +156,7 @@ That is a strong, and unusual, result: it means the frame rate is **not** negoti
 this title, so the VSync argument — the only handle the established method offers — carries no rate
 information here at all. It also means this repository's own census tool under-reports: it declared
 `0x80091288` UNRESOLVED when the definer sits 0x24 bytes back, inside the same straight-line
-prologue. Its refusal was conservative and therefore safe, but "[quote removed]" is not
+prologue. Its refusal was conservative and therefore safe, but "6 unresolved, do not guess" is not
 the same as "6 unknown".
 
 **Why the rate is still not measured.** Closing it needs the calls on ONE control-flow path per
