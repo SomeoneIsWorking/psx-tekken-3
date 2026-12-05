@@ -6,7 +6,7 @@ symptom: at the start of a fight (attract demo Eddy vs Paul, field 6,700) a tria
 state_items: S007
 tags: tekken3,widescreen,stage-tiles,margins
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-05
 ---
 
 ## Observed
@@ -20,3 +20,7 @@ Tekken draws no clear behind the stage; at 4:3 the stage covers the buffer. The 
 the widest angles, where `StageTileWedge::selectTiles` (`FUN_8006D95C`'s 6x6 selection) or the tile grid itself
 stops. Next: at that frame, list the tiles `FUN_8006D95C` selects and the floor quads `FUN_8006CC28` rejects for
 the canvas, and find which owner drops the corner.
+
+## Transcripts (2026-12-05)
+
+Filed by the 2026-11-17 Tekken 3 pass, which listed it as still open; no later fix report or user remark appears in the transcripts. It stays open.

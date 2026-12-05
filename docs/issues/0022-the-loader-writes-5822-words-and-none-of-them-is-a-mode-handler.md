@@ -6,7 +6,7 @@ symptom: psxport issue 0050 measured that an interior-word write cannot revoke a
 state_items: S003
 tags: tekken3,invalidation,interior-word,loader,measured-absence
 created: 2026-09-29
-updated: 2026-10-09
+updated: 2026-12-05
 ---
 
 ## Update 2026-10-09
@@ -122,3 +122,7 @@ That class of error — a table read as the thing it points at, or a base propag
 register — was this image's repeated failure mode. It cost one wrong writer census and one wrong
 reader census before the constants above were right, which is why every address here is decoded from
 the instruction words rather than carried over from a previous reading.
+
+## Transcripts (2026-12-05)
+
+The session transcripts hold no user remark and no later measurement of the written-range overlap after the 2026-10-09 update; it stays open.
