@@ -22,14 +22,14 @@ def launch(disc: str | None, prepare_only: bool) -> None:
     environment = {**os.environ, "PSXPORT_DISCDUMP": str(discdump)}
     launcher.run([sys.executable, "-B", "tools/provision_executable.py", *([disc] if disc else [])],
                  environment, cwd=ROOT)
-    build = launcher.build_product(ROOT, "tekken3_port", os.environ)
+    program = launcher.build_product(ROOT, "tekken3_port", os.environ)
     if prepare_only:
         launcher.say("Tekken 3 is built and ready.")
         return
     env = player_environment(os.environ, product="tekken3")
     if disc:
         env[DISC_VARIABLE] = str(Path(disc).expanduser().resolve())
-    launcher.exec_product(build / "bin" / "tekken3_port", [str(EXECUTABLE)], env, ROOT)
+    launcher.exec_product(program, [str(EXECUTABLE)], env, ROOT)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
