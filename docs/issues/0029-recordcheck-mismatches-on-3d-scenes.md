@@ -6,7 +6,7 @@ symptom: `recordcheck` mismatched > 0 on fields 1,442-1,926 (title menu), 2,610-
 state_items: S005
 tags: tekken3,record-path,recordcheck
 created: 2026-10-29
-updated: 2026-10-29
+updated: 2026-12-05
 ---
 
 ## Measured
@@ -30,3 +30,7 @@ under gdb (`set var psx_gpu_dither_mode = DITHER_OFF`), 11 of 1,701.
 The 11 left are title-menu presents 1,442-1,452 with 4-66 pixels on rows 360-361, the record one step darker in every
 channel (`0x0000` against `0x0421`, `0x3def` against `0x4210`): a rounding difference in one draw on those rows, not
 traced. Next: the entry covering (169,360) at present 1,447 and its GP0 words.
+
+## Transcripts (2026-12-05)
+
+A 2026-10-29 review flagged this issue as filed without a trace while psxport present-path commits `e83b441c` and `131ee4db` landed in the same pass; no later trace or user remark appears in the transcripts. It stays open.

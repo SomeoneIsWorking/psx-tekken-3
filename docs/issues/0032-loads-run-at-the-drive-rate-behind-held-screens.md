@@ -6,7 +6,7 @@ symptom: after character select the dimmed select frame holds 28 fields and the 
 state_items: S011
 tags: tekken3,loading,cd,libcd
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-05
 ---
 
 ## Measured
@@ -36,3 +36,7 @@ Remove the drive time, not the guest's waits: bind the guest's libcd reads to ps
 entries and its own read chain (queue `0x800A3D78`, current entry `0x800A3E3C`, records at `0x800A06B8`, the
 ready-order rules in `game/cd/sector_ready_order.cpp`) mapped onto the stock entries first. The card's 91 fields and
 the VS screen's 60 stay; they are the screens' own time.
+
+## Transcripts (2026-12-05)
+
+The 2026-11-17 follow-up pass edited `game/cd/sector_ready_order.*` and noted in its run log that the attract card then held 91 fields, while the VS screen still held over 280 fields; it stopped without a report or commit. Those edits are uncommitted in the tree and not on `main`; no user remark. It stays open.

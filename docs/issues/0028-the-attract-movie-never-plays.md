@@ -6,7 +6,7 @@ symptom: from boot, fields ~250 to 1,442 are black, then the title menu shows be
 state_items: S003,S008
 tags: tekken3,fmv,mdec,cd-stream
 created: 2026-10-29
-updated: 2026-10-29
+updated: 2026-12-05
 ---
 
 ## Reproduction
@@ -44,3 +44,7 @@ The movie the title asks for (kind `0x800A05DC` = 3, table `0x800B9C70`, entry 0
 leaves its first sector in `0x800EC548` = 231,752; the drive's SetLoc is 51:40:06 (LBA 232,356), so the descriptor
 is not a bare LBA. Toy Story 2 plays its guest-requested movie through psxport's native `Fmv`
 (`psx-toy-story-2/game/fmv/movie_player.cpp`); doing the same here needs that mapping and the stream's channel.
+
+## Transcripts (2026-12-05)
+
+The 2026-11-17 Tekken 3 pass reported the movie still never decodes a frame and cannot be skipped. Its follow-up started a native movie owner (`game/movie/title_movie.*`, the `runtime.cpp` and `CMakeLists.txt` wiring), but that agent stopped mid-build the same evening; the work is uncommitted in the tree, never shown working and not on `main`. No user remark; it stays open.

@@ -6,7 +6,7 @@ symptom: psxport issue 0050 measured that an interior-word write cannot revoke a
 state_items: S003
 tags: tekken3,invalidation,interior-word,loader,measured-absence
 created: 2026-09-29
-updated: 2026-10-09
+updated: 2026-12-05
 ---
 
 ## Update 2026-10-09
@@ -49,7 +49,7 @@ region that no mode-dispatch target occupies.**
 ## A CORRECTION I MADE MID-MEASUREMENT, because it would have INVERTED the finding
 
 The first pass read the **20 entries of the mode table at `0x80010000`** and found all 20 below
-`0x800C0000`, which said *"[quote removed]"* — and that would
+`0x800C0000`, which said *"no mode handler is ever dispatched into the window"* — and that would
 have been **wrong, and wrong in exactly the direction that makes the card look solved.**
 
 Those table entries are the **`jal` STUB addresses**, not the handlers. A mode's real handler is the
@@ -112,8 +112,8 @@ writing a single word to any handler address". The two agree — the 5,822 write
 
 The comparison is a whole-window word-for-word diff against the authenticated executable, not a
 search for a marker. A marker search would have found the same 5,822 words and would also have
-reported the same 0 at the handlers — but it could not have distinguished "[quote removed]"
-from "the loader wrote here and the bytes happen to match the disc", and the second is exactly
+reported the same 0 at the handlers — but it could not have distinguished "the loader never wrote
+here" from "the loader wrote here and the bytes happen to match the disc", and the second is exactly
 the case where a marker search reports a confident zero. **The diff answers the question; the marker
 search would have restated it.** And the handler list came from resolving each stub's `jal`, because
 reading the stub TABLE as if it held handlers produces the same zero for the same wrong reason.
@@ -122,3 +122,7 @@ That class of error — a table read as the thing it points at, or a base propag
 register — was this image's repeated failure mode. It cost one wrong writer census and one wrong
 reader census before the constants above were right, which is why every address here is decoded from
 the instruction words rather than carried over from a previous reading.
+
+## Transcripts (2026-12-05)
+
+The session transcripts hold no user remark and no later measurement of the written-range overlap after the 2026-10-09 update; it stays open.

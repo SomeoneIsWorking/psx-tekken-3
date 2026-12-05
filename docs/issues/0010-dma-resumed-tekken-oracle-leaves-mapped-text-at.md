@@ -5,7 +5,7 @@ status: investigating
 symptom: after modeling DPCR the independent CPU cannot reach the BIOS-call return and later reports a nonsensical hardware address
 tags: framework,oracle,bios,dpcr,t3-04
 created: 2026-08-24
-updated: 2026-08-24
+updated: 2026-12-05
 ---
 
 ## Root cause
@@ -31,3 +31,7 @@ register. Add a generic, independently sourced B-vector model (or execute a mapp
 generic DPCR support, prove B(19) with positive and unsupported-function controls, then compare the
 same independent CPU with a distinct implementation at caller return `0x80085DEC`. Only that resumed CPU
 may identify the next real hardware boundary.
+
+## Transcripts (2026-12-05)
+
+The session transcripts hold no user remark on this issue and no agent report of a fix after 2026-10-15; `tools/oracle/oracle_trace.c` is still in psxport, so it stays investigating.
