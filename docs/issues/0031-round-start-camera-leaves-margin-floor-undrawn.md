@@ -6,7 +6,7 @@ symptom: at the start of a fight (attract demo Eddy vs Paul, field 6,700) a tria
 state_items: S007
 tags: tekken3,widescreen,stage-tiles,margins
 created: 2026-11-17
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 
 ## Observed
@@ -24,3 +24,9 @@ the canvas, and find which owner drops the corner.
 ## Transcripts (2026-12-05)
 
 Filed by the 2026-11-17 Tekken 3 pass, which listed it as still open; no later fix report or user remark appears in the transcripts. It stays open.
+
+## 2026-12-09
+
+Reproduced on the lane build at 16:9 (`ires=0`, sink 3840x2160): attract Eddy vs Paul at fields 6,690, 6,700 and 6,720 show the white wedge in both bottom corners (`scratch/ws/crops/attract_6690_6700_6720.png`). A `warp` VS fight on the same jungle stage (Eddy vs Jin) and three other stages at their round start (`READY?` frames, `scratch/ws/crops/more_stages_16x9.png`) fill the corners, so the hole belongs to this attract camera.
+
+Ruled out at 6,700, one change per run: the tile wedge widened to four times its tangent (`StageTileWedge::derivedWedge`) and the near-ring drop (`select`, cells no further than the threshold) disabled both leave the wedge unchanged, so the 6x6 selection is not the owner. The stage clipper handles opcodes `0x2C`, `0x24` and `0x28` only. Next: list the floor primitives at that field that reach `FUN_8006CC28` and the ones the guest emits through another path (near cells, saturated GTE vertices), and find which drops the corner.
