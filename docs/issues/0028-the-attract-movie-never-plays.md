@@ -54,3 +54,31 @@ The 2026-11-17 Tekken 3 pass reported the movie still never decodes a frame and 
 The guest's own stream path never decodes here, so the title movie is played by psxport's `Fmv` (`game/movie/title_movie.cpp`): the override takes `MovieStep` phase 1 (reads the first and last CdlLOC retail's setup wrote) and phase 2 (one `Fmv` frame per host turn); Start ends `Fmv`, and the retail stop path runs (decode callbacks, DMA callback, `DecDctReset`, `CdAudioFade`, flush, drive pause queued, phase 5, result, then the screen clear `0x800E0DFC` as the step's tail because it spans fields). The movie's frames were garbage because its bitstream is version 3, whose DC values are Huffman-coded differences; `Fmv` now decodes them (`runtime/psx/movie/fmv_decode.cpp`, version 2 unchanged).
 
 Shown hidden at 16:9 (`ires` auto, 3840x2160): the movie from field 199, Start at field 300 skips at 324 and the title menu shows 20 fields later; unskipped it ends after 1,950 frames at field 2,150 and the same menu follows (`scratch/movie/skipfinal`, `scratch/movie/end3`, `scratch/movie/shots/e_sheet.png`).
+
+## Movie clock (2026-12-09)
+
+The first fix ended the movie after 1,950 frames at field 2,150, 104 s after it began, over 98.24 s of XA audio.
+The stream (LBA 232,356, 14,736 sectors) holds 1,950 frames of 256x224 and 1,842 XA sectors (37.8 kHz stereo, one
+every 8 sectors); at the double-speed drive's 150 sectors/s its frames come 15 sectors per 2, 20 fps, three fields
+a frame. Retail's `MovieStep` phase 2 starts the MDEC on the frame it holds, spins on `StGetNext` (`0x800E1D0C`,
+600-field timeout) for the next one, waits for the decode, then `VSync(0)` and swaps the display: each frame shows
+on the first field after the stream has delivered it, and the read stops when `StGetNext` yields a frame number at
+or past the descriptor's frame count (`+6`, `0x800EC53C` = 1,942), after which phase 3 stops the stream and
+`CdAudioFade` cuts the audio. Two defects: psxport's `MovieClock` took an 8-sector frame slot from one pair of
+frame ends (the stream has no whole-sector slot; psxport issue 0224), so the picture ran 8/7.5 slow; and each
+movie frame was one guest field, with the guest's own display committed between movie frames.
+
+Fixed: `Fmv` dues each frame when its last chunk has been read and ends at retail's frame count
+(`Fmv::endAtFrame`); the frame driver, while `Fmv` presents, commits the step unpresented and delivers the fields
+the step's frame was held for (`CoreMachine::commitMovieFields`), so guest time follows the movie.
+
+Shown hidden, unpaced, `ires` auto, fps60, 3840x2160 (`scratch/t3clock/full1`..`full3`, `movie_report.py`,
+`str_layout.py` for the stream): the movie begins at field 199; frames 1, 2, 3, 100, 500, 1,000, 1,500 and 1,941
+show on movie fields 3, 6, 9, 300, 1,496, 2,991, 4,487 and 5,806, the fields each frame's last sector computes;
+the audio playing at each is the XA sector beside that frame's sectors (frame 100: its last chunk sector 749, XA
+sector 751); the movie ends on field 6,008 (199 + 5,809, frame 1,942 read at 97.1 s) after 1,941 frames and 97.0 s
+of wall time.
+Three unskipped runs give the same frame, time and hold for all 1,941 frames. Start held from step 300 skips at
+frame 124 (field 570) and the title menu follows (`scratch/t3clock/skip`). Open: retail shows frame n only once
+frame n+1 has been read (its MDEC decode runs while the next frame is fetched), about one frame (50 ms) later
+against the audio than `Fmv`'s schedule.

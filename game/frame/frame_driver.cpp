@@ -121,6 +121,19 @@ void CoreMachine::servicePad() {
   game_.pad.serviceFrame();
 }
 
+bool CoreMachine::moviePresenting() const {
+  return game_.fmv.presenting();
+}
+
+void CoreMachine::commitMovieFields() {
+  const int fields = game_.fmv.stepFields();
+  game_.timing.advanceDisplayFields({fields, 1}, psx::frame::fieldRateMilliHz(game_.timing.displayFieldRate()));
+  for (int field = 0; field < fields; ++field) {
+    game_.spu_audio.frame();
+  }
+  game_.presentation.commitUnpresented();
+}
+
 FrameDriver::FrameDriver(Game &game)
     : game_(game), ownedMachine_(std::make_unique<CoreMachine>(game, game.core)), machine_(*ownedMachine_) {}
 
