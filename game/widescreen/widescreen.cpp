@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <limits>
+#include <optional>
 #include <lucent/log.h>
 
 namespace tekken3::widescreen {
@@ -50,20 +51,13 @@ std::int16_t y(std::uint32_t packed) {
   return static_cast<std::int16_t>(packed >> 16u);
 }
 
+std::uint32_t scratchVertexAddress(std::uint32_t indices, std::uint32_t index) {
+  return kScratch + ((indices >> (index * 8u)) & 0xFFu) * 4u;
+}
+
 std::uint32_t scratchVertex(Core &core, std::uint32_t indices, std::uint32_t index) {
   const std::uint32_t vertexIndex = (indices >> (index * 8u)) & 0xFFu;
   return core.mem_r32(kScratch + vertexIndex * 4u);
-}
-
-// The guest columns the presented canvas shows; on Record the canvas adds margins beside the retail draw width.
-struct CanvasColumns {
-  int left = 0;
-  int right = 0;
-};
-
-CanvasColumns canvasColumns(const psx::present::GuestProjectionPlan &plan) {
-  const int margin = (plan.presentationExtent.width - plan.guestDrawWidth) / 2;
-  return {-margin, plan.guestDrawWidth + margin};
 }
 
 template <std::size_t Count>
@@ -89,6 +83,20 @@ void linkPacket(Core &core, std::uint32_t packet, std::uint32_t orderingTable, s
 }
 
 } // namespace
+
+CanvasColumns canvasColumns(const psx::present::GuestProjectionPlan &plan) {
+  const int margin = (plan.presentationExtent.width - plan.guestDrawWidth) / 2;
+  return {-margin, plan.guestDrawWidth + margin};
+}
+
+void copyProjectedVertex(Core &core, std::uint32_t source, std::uint32_t destination) {
+  const std::uint32_t word = core.mem_r32(source);
+  const std::optional<psx::cpu::NotedPlace> place = core.vertexPlaces.at(source, word);
+  core.mem_w32(destination, word);
+  if (place) {
+    core.vertexPlaces.note(destination, word, *place);
+  }
+}
 
 const WidescreenProjection &policyFrom(Core *core, const char *owner) {
   const auto *const policy = dynamic_cast<const WidescreenProjection *>(core->runtime.guestWidescreenProjection());
@@ -135,6 +143,7 @@ void WidescreenProjection::install(Core &core) const {
   psx::cpu::installNativeOverride(core, kStageClip, "Tekken3::stageClip", stageClipOverride);
   psx::cpu::installNativeOverride(core, kEffectClip, "Tekken3::effectClip", effectClipOverride);
   stageWedge_.install(core);
+  groundGrid_.install(core);
 }
 
 const StageTileWedge &WidescreenProjection::stageWedge() const {
@@ -161,8 +170,6 @@ void WidescreenProjection::publishDimensions(Core &core, psx::present::GuestProj
                plan.projectionExtent.width,
                plan.projectionExtent.height,
                plan.guestDrawWidth);
-  core.r[4] = static_cast<std::uint32_t>(plan.projectionExtent.width);
-  core.r[5] = static_cast<std::uint32_t>(plan.projectionExtent.height);
   retailDimensions_(&core);
 }
 
@@ -197,13 +204,13 @@ void WidescreenProjection::clipStagePrimitives(Core &core, const psx::present::G
         packetWords = 10;
         linkPacket(core, packet, orderingTable, 9);
         writePacketWord(core, packet, 1, core.mem_r32(command));
-        writePacketWord(core, packet, 2, vertices[0]);
+        copyProjectedVertex(core, scratchVertexAddress(indices, 0), packet + 2u * 4u);
         writePacketWord(core, packet, 3, core.mem_r32(command + 4u));
-        writePacketWord(core, packet, 4, vertices[1]);
+        copyProjectedVertex(core, scratchVertexAddress(indices, 1), packet + 4u * 4u);
         writePacketWord(core, packet, 5, core.mem_r32(command + 8u));
-        writePacketWord(core, packet, 6, vertices[2]);
+        copyProjectedVertex(core, scratchVertexAddress(indices, 2), packet + 6u * 4u);
         writePacketWord(core, packet, 7, core.mem_r16(command + 12u));
-        writePacketWord(core, packet, 8, vertices[3]);
+        copyProjectedVertex(core, scratchVertexAddress(indices, 3), packet + 8u * 4u);
         writePacketWord(core, packet, 9, core.mem_r16(command + 14u));
       }
     } else if (opcode == 0x24000000u) {
@@ -217,11 +224,11 @@ void WidescreenProjection::clipStagePrimitives(Core &core, const psx::present::G
         packetWords = 8;
         linkPacket(core, packet, orderingTable, 7);
         writePacketWord(core, packet, 1, core.mem_r32(command));
-        writePacketWord(core, packet, 2, vertices[0]);
+        copyProjectedVertex(core, scratchVertexAddress(indices, 0), packet + 2u * 4u);
         writePacketWord(core, packet, 3, core.mem_r32(command + 4u));
-        writePacketWord(core, packet, 4, vertices[1]);
+        copyProjectedVertex(core, scratchVertexAddress(indices, 1), packet + 4u * 4u);
         writePacketWord(core, packet, 5, core.mem_r32(command + 8u));
-        writePacketWord(core, packet, 6, vertices[2]);
+        copyProjectedVertex(core, scratchVertexAddress(indices, 2), packet + 6u * 4u);
         writePacketWord(core, packet, 7, core.mem_r16(command + 12u));
       }
     } else if (opcode == 0x28000000u) {
@@ -235,7 +242,7 @@ void WidescreenProjection::clipStagePrimitives(Core &core, const psx::present::G
         linkPacket(core, packet, orderingTable, 5);
         writePacketWord(core, packet, 1, core.mem_r32(command));
         for (std::uint32_t index = 0; index < 4; ++index) {
-          writePacketWord(core, packet, index + 2u, vertices[index]);
+          copyProjectedVertex(core, scratchVertexAddress(indices, index), packet + (index + 2u) * 4u);
         }
       }
     }
@@ -285,7 +292,7 @@ void WidescreenProjection::clipEffectPrimitive(Core &core, const psx::present::G
   const std::uint32_t orderingTable = orderingTables + static_cast<std::uint32_t>(orderingTableIndex) * 4u;
   // Word 1 (colour and code) is the caller's; the command word's high bits are the OT index.
   for (std::uint32_t index = 0; index < 4; ++index) {
-    writePacketWord(core, packet, index * 2u + 2u, vertices[index]);
+    copyProjectedVertex(core, kScratch + index * 4u, packet + (index * 2u + 2u) * 4u);
   }
   linkPacket(core, packet, orderingTable, 9);
   core.r[2] = 0x00FFFFFFu;
