@@ -37,6 +37,7 @@ add_library(
   game/frame/fight_warp.cpp
   game/frame/finite_frame.cpp
   game/frame/frame_driver.cpp
+  game/movie/title_movie.cpp
   game/render/gpu_queue_timeout.cpp
   game/runtime/runtime.cpp
   game/runtime/session.cpp
