@@ -24,6 +24,8 @@ constexpr std::uint16_t kTitleMode = 3u;
 // The movie block 0x800EC4D8: CdlLOCs of the first and last sector, written by the setup 0x800E1048.
 constexpr std::uint32_t kFirstLoc = 0x800EC4D8u;
 constexpr std::uint32_t kLastLoc = 0x800EC4F0u;
+// Descriptor +6: MovieStep's next-frame read (0x800E1D0C) ends the movie on a stream frame number at or past it.
+constexpr std::uint32_t kEndFrame = 0x800EC53Cu;
 constexpr std::uint32_t kKeepsDrive = 0x800EC514u; // nonzero: the stop leaves the drive running
 constexpr std::uint32_t kExitFlagA = 0x800EC51Cu;
 constexpr std::uint32_t kExitFlagB = 0x800EC51Eu;
@@ -63,13 +65,19 @@ bool open(Core &core) {
     return false;
   }
   const auto sectors = static_cast<std::uint32_t>(last - first + 1);
+  const auto endFrame = static_cast<int>(core.mem_r32(kEndFrame));
   lucent::info("tekken3-movie",
-               "field {}: movie LBA {}..{} ({} sectors)",
+               "field {}: movie LBA {}..{} ({} sectors), ends at frame {}",
                core.game->timing.displayField(),
                first,
                last,
-               sectors);
-  return core.game->fmv.begin(static_cast<std::uint32_t>(first), sectors * psx::cd::kDataSectorBytes);
+               sectors,
+               endFrame);
+  if (!core.game->fmv.begin(static_cast<std::uint32_t>(first), sectors * psx::cd::kDataSectorBytes)) {
+    return false;
+  }
+  core.game->fmv.endAtFrame(endFrame);
+  return true;
 }
 
 // Retail's stop path (0x800E14FC..0x800E155C): the calls that return in a turn, then the phase-5 state, then the
@@ -117,9 +125,10 @@ void movieStepOverride(Core *core) {
         psx::cpu::ExecutionResult{psx::cpu::ExecutionExitReason::CooperativeYield, kMovieStep, 0, "movie frame"});
     return;
   }
+  // The frame driver delivers the step's fields after this turn.
   lucent::info("tekken3-movie",
                "field {}: movie {} after {} frames",
-               core->game->timing.displayField(),
+               core->game->timing.displayField() + static_cast<std::uint64_t>(fmv.stepFields()),
                fmv.skipped() ? "skipped" : "ended",
                fmv.framesPlayed());
   stop(*core, fmv.skipped());

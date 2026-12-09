@@ -36,6 +36,10 @@ public:
   virtual void commitPresentation() = 0;
   virtual void serviceAudioSink() = 0;
   virtual void servicePad() = 0;
+  // The title movie (psxport Fmv) presents its own frames.
+  virtual bool moviePresenting() const = 0;
+  // A movie step's fence, unpresented, and the display fields its frame held: guest time follows the movie.
+  virtual void commitMovieFields() = 0;
 };
 
 // The two retail initializers run as spanning calls so the guest's own interrupt service and libcd

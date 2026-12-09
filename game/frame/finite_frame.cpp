@@ -185,12 +185,21 @@ void FiniteFrame::step(Machine &machine, StepState &state) {
     return;
   }
   if (state.callPending) {
-    // Barrier not reached: repeat the held image, advance audio, resume the same call next field.
     machine.servicePad();
-    machine.commitPresentation();
-    machine.serviceAudioSink();
-    if (!machine.resumeSpanningCall()) {
-      return;
+    if (machine.moviePresenting()) {
+      // A movie frame per step: the fields it was held for elapse after it.
+      const bool returned = machine.resumeSpanningCall();
+      machine.commitMovieFields();
+      if (!returned) {
+        return;
+      }
+    } else {
+      // Barrier not reached: repeat the held image, advance audio, resume the same call next field.
+      machine.commitPresentation();
+      machine.serviceAudioSink();
+      if (!machine.resumeSpanningCall()) {
+        return;
+      }
     }
     state.callPending = false;
     machine.tick(2);

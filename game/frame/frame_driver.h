@@ -43,6 +43,8 @@ public:
   void commitPresentation() override;
   void serviceAudioSink() override;
   void servicePad() override;
+  bool moviePresenting() const override;
+  void commitMovieFields() override;
 
 private:
   psx::cpu::CallStep advance();
