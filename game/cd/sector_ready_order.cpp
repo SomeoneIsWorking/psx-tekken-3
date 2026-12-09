@@ -4,6 +4,7 @@
 #include "core.h"
 #include "execution/finite_guest_call.h"
 #include "execution_exit.h"
+#include "game.h"
 #include "native_dispatch.h"
 
 namespace tekken3::cd {
@@ -108,6 +109,7 @@ bool chainCompletionApplies(const Machine &machine, std::uint32_t eventClass) {
 }
 
 void installOverrides(Core &core) {
+  core.game->cdc.stream_timing = psx::cd::ReadTiming::AtOnce;
   psx::cpu::installNativeOverride(core, loader::kFlushInterrupts, "Tekken3::cdFlushInterrupts", flushOverride);
   psx::cpu::installNativeOverride(core, loader::kReadyHook, "Tekken3::cdReadyHook", readyHookOverride);
   psx::cpu::installNativeOverride(

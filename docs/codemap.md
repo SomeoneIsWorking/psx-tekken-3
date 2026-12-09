@@ -14,7 +14,7 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 ## Placement rules
 
 - Everything is in namespace `tekken3` (sub-namespaces `frame`, `execution`, `cd`, `render`, `widescreen`,
-  `field`, `loader`). `game/` is the only first-party include root: `"frame/finite_frame.h"`; psxport headers
+  `field`, `loader`, `movie`). `game/` is the only first-party include root: `"frame/finite_frame.h"`; psxport headers
   are bare.
 - Per-Core title state lives on `tekken3::Session`, reached through `session(core)`; the runtime holds only what
   is the same for every Core (stock VSync and pad bindings, the widescreen policy).
@@ -40,7 +40,8 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | `frame::FightWarp` | `game/frame/fight_warp.*` | The fight arrival: the title menu's VS game start (`0x800DA910`, then `0x8007C30C(1)`), then character select's own exit (phase 3) with both choices written |
 | `execution::FiniteGuestCall` | `game/execution/finite_guest_call.*` | A guest call that must return within a field, and the account of one that did not |
 | `tekken3::loader` facts | `game/cd/loader_lifecycle.h` | The decoded CD-read lifecycle: wait byte, chain record, callbacks |
-| `cd::installOverrides` | `game/cd/sector_ready_order.*` | Instant reads in the order the guest's libcd assumes: class-2 completion before the first sector, ISR before the INT flush |
+| `cd::installOverrides` | `game/cd/sector_ready_order.*` | Selects at-once libds streams (`CdController::stream_timing`) and keeps their order: class-2 completion before the first sector, ISR before the INT flush |
+| `movie::installOverrides` | `game/movie/title_movie.*` | Overlay 05 `MovieStep` phase 2 on psxport's `Fmv`, then retail's stop path and phase-5 result |
 | `render::installOverrides` | `game/render/gpu_queue_timeout.*` | The libgpu queue timeout (`0x8007E8F0`, `0x8007E924`) on the guest field word |
 | `widescreen::WidescreenProjection` | `game/widescreen/widescreen.*` | the guest keeps its retail view and `FUN_80080A40` only latches the plan; the stage and effect clippers cull at the canvas |
 | `widescreen::GroundGrid` | `game/widescreen/ground_grid.*` | `FUN_80048FF8`, the tiled ground, culling at the canvas columns; 4:3 runs the retail body |
@@ -64,7 +65,8 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | Concern | Owner |
 |---|---|
 | host pad | psxport `Pad::serviceFrame` (from `Machine::servicePad` in the barrier), then `Runtime::deliverPad` |
-| libcd | the guest's own; reads are instant; `sector_ready_order` keeps its completion order |
+| libds/libcd | the guest's own; each stream sector is due once the guest has read the last (`ReadTiming::AtOnce`); `sector_ready_order` keeps its completion order |
+| title movie | `movie::installOverrides` → psxport `Fmv` over the sector range retail's setup wrote; Start is `Fmv`'s skip |
 | widescreen | `Runtime::guestWidescreenProjection` → `WidescreenProjection` latches into `Session::projectionPlan`; clippers and the stage wedge read that plan; 4:3 runs the retail bodies; `pictureBeyondBuffer` answers from `Session::marginPicture`, latched by `FrameDriver::stepFrame` |
 | warp | `DebugMenu` (`game/debug/debug_menu.*`, psxport `TitleDebugMenu`) → `FrameDriver::armWarp` → `FightWarp::apply` at a field boundary |
 
@@ -77,6 +79,7 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | Anything once per field, boot, or the debug warp | `game/frame/` |
 | A guest call that must return | `game/execution/` |
 | CD order or loader facts | `game/cd/` |
+| The title movie | `game/movie/` |
 | GPU queue deadline | `game/render/` |
 | Projection, clipping, stage-tile visibility | `game/widescreen/` |
 | Guest field clock facts | `game/fieldclock/` |

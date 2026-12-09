@@ -29,7 +29,8 @@ void serviceInterruptsBeforeFlush(Machine &machine);
 // False for a class-2 completion that arrives after its read already finished.
 [[nodiscard]] bool chainCompletionApplies(const Machine &machine, std::uint32_t eventClass);
 
-// Wraps the ready hook (FUN_8008F850), the chain completion callback (FUN_8006C26C) and the INT flush (FUN_800842E0).
+// Passes the loader's libds streams at once (no drive wait; the guest's own loader runs unchanged) and wraps the
+// ready hook (FUN_8008F850), the chain completion callback (FUN_8006C26C) and the INT flush (FUN_800842E0).
 void installOverrides(Core &core);
 
 } // namespace tekken3::cd
