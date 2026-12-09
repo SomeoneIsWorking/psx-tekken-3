@@ -42,7 +42,8 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | `tekken3::loader` facts | `game/cd/loader_lifecycle.h` | The decoded CD-read lifecycle: wait byte, chain record, callbacks |
 | `cd::installOverrides` | `game/cd/sector_ready_order.*` | Instant reads in the order the guest's libcd assumes: class-2 completion before the first sector, ISR before the INT flush |
 | `render::installOverrides` | `game/render/gpu_queue_timeout.*` | The libgpu queue timeout (`0x8007E8F0`, `0x8007E924`) on the guest field word |
-| `widescreen::WidescreenProjection` | `game/widescreen/widescreen.*` | `FUN_80080A40` gets the widened view; the stage and effect clippers cull at the canvas |
+| `widescreen::WidescreenProjection` | `game/widescreen/widescreen.*` | the guest keeps its retail view and `FUN_80080A40` only latches the plan; the stage and effect clippers cull at the canvas |
+| `widescreen::GroundGrid` | `game/widescreen/ground_grid.*` | `FUN_80048FF8`, the tiled ground, culling at the canvas columns; 4:3 runs the retail body |
 | `widescreen::MarginPicture` | `game/widescreen/margin_picture.h` | Whether the frame being sealed holds picture in the margins: only a mode body that ran the stage clipper does; 2D screens pillarbox |
 | `widescreen::StageTileWedge` | `game/widescreen/stage_tile_wedge.*` | `FUN_8006D95C`'s 6x6 stage-tile selection for a wedge widened in the tangent domain |
 | `field::kEntry`, `kCounter`, `readCounter` | `game/fieldclock/field_clock.*` | libetc VSync and the field count a negative mode returns |

@@ -1,7 +1,8 @@
-// Widescreen projection policy: the widened view plus the two horizontal clippers.
+// Widescreen projection policy: the plan latched at the view publication, the canvas-wide clippers and the ground grid.
 #pragma once
 
 #include "guest_widescreen_projection.h"
+#include "widescreen/ground_grid.h"
 #include "widescreen/stage_tile_wedge.h"
 
 #include <cstdint>
@@ -9,6 +10,17 @@
 class Core;
 
 namespace tekken3::widescreen {
+
+// The guest columns the presented canvas shows; on Record the canvas adds margins beside the retail draw width.
+struct CanvasColumns {
+  int left = 0;
+  int right = 0;
+};
+
+CanvasColumns canvasColumns(const psx::present::GuestProjectionPlan &plan);
+
+// Copies a projected vertex word with the unrounded place the GTE gave it, which a plain store would end.
+void copyProjectedVertex(Core &core, std::uint32_t source, std::uint32_t destination);
 
 // The runtime's projection policy; aborts if Core's runtime has none.
 const WidescreenProjection &policyFrom(Core *core, const char *owner);
@@ -42,6 +54,7 @@ private:
   GuestBody retailStageClip_;
   GuestBody retailEffectClip_;
   StageTileWedge stageWedge_;
+  GroundGrid groundGrid_;
 };
 
 } // namespace tekken3::widescreen
