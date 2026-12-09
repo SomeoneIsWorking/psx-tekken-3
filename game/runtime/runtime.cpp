@@ -5,6 +5,7 @@
 #include "fieldclock/field_clock.h"
 #include "frame/frame_driver.h"
 #include "game.h"
+#include "movie/title_movie.h"
 #include "render/gpu_queue_timeout.h"
 #include "runtime/session.h"
 
@@ -30,6 +31,7 @@ void Runtime::registerOverrides(Game &game) {
   vsync_.bind(game);
   game.frameDriverAs<frame::FrameDriver>().installOverrides();
   cd::installOverrides(game.core);
+  movie::installOverrides(game.core);
   render::installOverrides(game.core);
   projection_.install(game.core);
 }
