@@ -1,12 +1,12 @@
 ---
 id: 32
 title: Tekken 3's loads read at the drive's rate, holding the VS screen about 4.5 s and the attract card about 2 s past their authored time
-status: open
+status: resolved
 symptom: after character select the dimmed select frame holds 28 fields and the VS screen 334; the NAMCO card before the attract holds 217 fields where it authors 91
 state_items: S011
 tags: tekken3,loading,cd,libcd
 created: 2026-11-17
-updated: 2026-12-05
+updated: 2026-12-09
 ---
 
 ## Measured
@@ -40,3 +40,7 @@ the VS screen's 60 stay; they are the screens' own time.
 ## Transcripts (2026-12-05)
 
 The 2026-11-17 follow-up pass edited `game/cd/sector_ready_order.*` and noted in its run log that the attract card then held 91 fields, while the VS screen still held over 280 fields; it stopped without a report or commit. Those edits are uncommitted in the tree and not on `main`; no user remark. It stays open.
+
+## Fix (2026-12-09)
+
+psxport's `CdController::stream_timing` (default `Drive`) is set to `AtOnce` by `cd::installOverrides`: a guest-driven continuous read announces each data sector at once, holding the next until the guest has requested the last with BFRD; interleaved XA keeps the drive rate. The guest's own loader runs unchanged. Measured in S011.
