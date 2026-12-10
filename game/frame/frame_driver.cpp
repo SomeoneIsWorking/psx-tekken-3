@@ -110,6 +110,7 @@ void CoreMachine::write32(std::uint32_t address, std::uint32_t value) {
 }
 
 void CoreMachine::commitPresentation() {
+  const GpuPerf::PhaseScope present(game_.perf, GpuPerf::Phase::Present);
   game_.presentation.commit(&core_, 1);
 }
 
@@ -207,6 +208,7 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
     lucent::error("frame", "Tekken 3 spanning call and frame continuation disagree at field {}", frame);
     std::abort();
   }
+  game_.perf.frameBegin();
   if (!stepState_.callPending) {
     session(core).marginPicture.bodyComplete();
     game_.timing.logicFrame = frame;
@@ -215,7 +217,12 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
       warp_.apply(machine_);
     }
   }
-  FiniteFrame::step(machine_, stepState_);
+  game_.perf.markPre();
+  {
+    const GpuPerf::PhaseScope logic(game_.perf, GpuPerf::Phase::GameLogic);
+    FiniteFrame::step(machine_, stepState_);
+  }
+  game_.perf.frameEnd();
 }
 
 std::string FrameDriver::armWarp(std::uint32_t first, std::uint32_t second) {
