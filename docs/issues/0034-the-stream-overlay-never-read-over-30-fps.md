@@ -11,7 +11,7 @@ updated: 2026-12-10
 
 ## Report
 
-User, 2026-12-10, on the Ally through a stream: the overlay never read above 30 fps; it read 18 at the fault box
+User, 2026-12-10, on the Ally through a stream: the stream overlay never read above 30 fps; it read 18 at the fault box
 of issue 0033.
 
 ## Measured
