@@ -1,6 +1,6 @@
 ---
 id: 34
-title: The stream overlay never read over 30 fps
+title: The stream overlay reads 30 fps
 symptom: playing on the Ally through a stream, the frame-rate overlay never went over 30 and read 18 at the fault dialog
 state_items: S008
 tags: tekken3,cadence,cost
