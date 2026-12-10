@@ -4,7 +4,7 @@ title: Two frames at each round end drop the 16:9 margins
 symptom: at 16:9 the win pose's last frames show the forest in the 4:3 middle with black margins, then the margins return with round 2
 state_items: S007
 tags: tekken3,widescreen,fight
-status: open
+status: resolved
 created: 2026-12-10
 updated: 2026-12-10
 ---
@@ -30,8 +30,26 @@ The pictures are still the world. The records sealed for them (temporary per-sea
 still links the last world drawn into it; the phase-6 frame draws nothing and the buffer keeps its picture. The
 phase-7 frame draws 111 primitives as the stage returns, then about 1,100 a frame.
 
-## Not done
+## Cause, settled
 
-Holding the last answer over a frame that draws no primitive fixes only the phase-6 frame. The phase-5 frame needs
-the latch to follow what each buffer's ordering table holds: which bodies clear the per-buffer tables
-(`0x800A8590` descriptors, buffer 1's at `0x800A7588`-`0x800A8584`) and which reuse them. That RE is the next step.
+The frame callback `FUN_80029784` draws `g_PriorBuffer`'s table (`FUN_800817C8`, DrawOTag of the descriptor's
+`+0x10` root); the barrier `FUN_800296C4` moves `g_PriorBuffer` to `g_CurrentBuffer` only while
+`g_FrameTimerEnabled` (`0x8009542C`) is set, and the buffer select runs only then (`FUN_80029628`). Phase 5's
+`FUN_8002960C(1)` clears the flag, so the next field draws the last fight buffer's table again (the 654
+primitives); phase 6's `FUN_8002960C(0)` sets it, so the field after submits the other buffer, whose table the
+phase 5 and 6 bodies filled with nothing but the per-frame VRAM copy and a no-op (`0x80098C64`, `0x80098C78`). The
+margin answer followed the last mode body, not the table the callback draws.
+
+## Fix
+
+`widescreen::MarginPicture` keeps one answer per buffer descriptor: a mode body sets its buffer's answer when it
+ran the stage clipper or its table holds a polygon, line or rectangle (a table with none draws nothing and the
+buffer keeps its picture); `pictureBeyondBuffer` answers for `g_PriorBuffer`. `FiniteFrame` publishes the two
+buffer words and the descriptor pair.
+
+## Shown
+
+VS Yoshimitsu vs Xiaoyu (`warp 4/7`, Start pulsed to field 1,000, so the run is deterministic) at 16:9, `ires=0`,
+`fps60=1`, sink 3840x2160: the time-out round end, presents 3,276-3,284, keeps both margins filled; two runs are
+byte-identical present for present (`scratch/t3ws2/0035_round_end_before_after.jpg`, before on top). The phase-7
+present (3,282) draws the stage over the held fighters at 4:3 as well, the guest's own frame.

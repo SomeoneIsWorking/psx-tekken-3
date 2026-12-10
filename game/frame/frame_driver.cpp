@@ -210,7 +210,7 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
   }
   game_.perf.frameBegin();
   if (!stepState_.callPending) {
-    session(core).marginPicture.bodyComplete();
+    session(core).marginPicture.bodyComplete(core);
     game_.timing.logicFrame = frame;
     core.rsub.otAttr.beginLogicFrame(frame);
     if (stepState_.stage == Stage::Running) {

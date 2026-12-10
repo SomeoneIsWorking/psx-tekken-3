@@ -45,7 +45,7 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | `render::installOverrides` | `game/render/gpu_queue_timeout.*` | The libgpu queue timeout (`0x8007E8F0`, `0x8007E924`) on the guest field word |
 | `widescreen::WidescreenProjection` | `game/widescreen/widescreen.*` | the guest keeps its retail view and `FUN_80080A40` only latches the plan; the stage and effect clippers cull at the canvas |
 | `widescreen::GroundGrid` | `game/widescreen/ground_grid.*` | `FUN_80048FF8`, the tiled ground, culling at the canvas columns; 4:3 runs the retail body |
-| `widescreen::MarginPicture` | `game/widescreen/margin_picture.h` | Whether the frame being sealed holds picture in the margins: only a mode body that ran the stage clipper does; 2D screens pillarbox |
+| `widescreen::MarginPicture` | `game/widescreen/margin_picture.*` | Whether the table the frame callback draws (`g_PriorBuffer`) holds picture in the margins: one answer per buffer, set by a body that ran the stage clipper or drew anything; 2D screens pillarbox, an empty table keeps its buffer's answer (issue 0035) |
 | `widescreen::StageTileWedge` | `game/widescreen/stage_tile_wedge.*` | `FUN_8006D95C`'s 6x6 stage-tile selection for a wedge widened in the tangent domain |
 | `field::kEntry`, `kCounter`, `readCounter` | `game/fieldclock/field_clock.*` | libetc VSync and the field count a negative mode returns |
 | tools | `bootstrap.py`, `tools/` | The `external/psxport` fetch (`bootstrap.py`), launcher, provisioning, RE probes |
@@ -67,7 +67,7 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | host pad | psxport `Pad::serviceFrame` (from `Machine::servicePad` in the barrier), then `Runtime::deliverPad` |
 | libds/libcd | the guest's own; each stream sector is due once the guest has read the last (`ReadTiming::AtOnce`); `sector_ready_order` keeps its completion order |
 | title movie | `movie::installOverrides` → psxport `Fmv` over the sector range retail's setup wrote; Start is `Fmv`'s skip |
-| widescreen | `Runtime::guestWidescreenProjection` → `WidescreenProjection` latches into `Session::projectionPlan`; clippers and the stage wedge read that plan; 4:3 runs the retail bodies; `pictureBeyondBuffer` answers from `Session::marginPicture`, latched by `FrameDriver::stepFrame` |
+| widescreen | `Runtime::guestWidescreenProjection` → `WidescreenProjection` latches into `Session::projectionPlan`; clippers and the stage wedge read that plan; 4:3 runs the retail bodies; `pictureBeyondBuffer` answers from `Session::marginPicture` for `g_PriorBuffer`, each buffer's answer latched by `FrameDriver::stepFrame` |
 | warp | `DebugMenu` (`game/debug/debug_menu.*`, psxport `TitleDebugMenu`) → `FrameDriver::armWarp` → `FightWarp::apply` at a field boundary |
 
 ## Where does it go?

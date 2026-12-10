@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 
 namespace tekken3::frame {
 
@@ -62,8 +63,20 @@ public:
   // The RCntCNT2 event 0x80029894 registers as EvMdINTR.
   static constexpr std::uint32_t kFrameTimerEventClass = 0xF2000002u;
   static constexpr std::uint32_t kFrameTimerEventSpec = 0x00000002u;
+  // The two draw buffer descriptors (ordering tables, packet arenas, draw environment).
+  static constexpr std::uint32_t kBufferDescriptors = 0x800A8590u;
+  static constexpr std::uint32_t kBufferDescriptorSize = 20u;
+  static constexpr std::uint32_t kBufferCount = 2u;
+  // g_CurrentBuffer: the buffer descriptor the mode body draws into.
+  static constexpr std::uint32_t kCurrentBuffer = 0x800A8C54u;
+  // g_PriorBuffer: the descriptor whose ordering table the frame callback draws; the barrier moves it to the
+  // current buffer only while g_FrameTimerEnabled is set, so a cleared flag draws the same table again.
+  static constexpr std::uint32_t kPriorBuffer = 0x8009BC60u;
 
   // The non-returning 0x80028BA0 prologue; the initializers it calls run from `step`.
+  // Which of the two descriptors  is; none before the guest has published one.
+  [[nodiscard]] static std::optional<std::uint32_t> bufferIndex(std::uint32_t descriptor);
+
   static void runBootPrefix(Machine &machine);
   [[nodiscard]] static bool runBarrier(Machine &machine);
   static void runDisplayInit(Machine &machine);

@@ -27,15 +27,12 @@ constexpr std::uint32_t kDisplayEventInit = 0x800B09A0u;
 constexpr std::uint32_t kFrameTimerEnabled = 0x8009542Cu;
 constexpr std::uint32_t kFrameWaitDepth = 0x80095428u;
 constexpr std::uint32_t kFrameEventCount = 0x8009BC5Cu;
-constexpr std::uint32_t kPriorBuffer = 0x8009BC60u;
-constexpr std::uint32_t kCurrentBuffer = 0x800A8C54u;
 constexpr std::uint32_t kWaitPrng = 0x800A912Cu;
 constexpr std::uint32_t kFrameCounter = 0x800AFA4Cu;
 constexpr std::uint32_t kActiveBufferIndex = 0x800ADEFCu;
 constexpr std::uint32_t kRenderMode = 0x800AE204u;
 constexpr std::uint32_t kCallbackRenderGuard = 0x800ADCA4u;
 constexpr std::uint32_t kDisplayEventBase = 0x800ADF40u;
-constexpr std::uint32_t kBufferDescriptors = 0x800A8590u;
 constexpr std::uint32_t kGeometryStates = 0x800AE040u;
 constexpr std::uint32_t kMainOtRoot = 0x800A9218u;
 constexpr std::uint32_t kSecondaryOtRoot = 0x800ADD54u;
@@ -68,6 +65,15 @@ void finishFrame(Machine &machine, std::uint32_t buffer) {
 }
 
 } // namespace
+
+std::optional<std::uint32_t> FiniteFrame::bufferIndex(std::uint32_t descriptor) {
+  for (std::uint32_t index = 0; index < kBufferCount; ++index) {
+    if (descriptor == kBufferDescriptors + index * kBufferDescriptorSize) {
+      return index;
+    }
+  }
+  return std::nullopt;
+}
 
 void FiniteFrame::runBootPrefix(Machine &machine) {
   // The non-returning 0x80028BA0 prologue; the frame stays resident across host-driven fields.
@@ -225,15 +231,15 @@ void FiniteFrame::step(Machine &machine, StepState &state) {
     machine.tick(1);
   }
 
-  const std::uint32_t bufferIndex = machine.read32(kActiveBufferIndex);
-  const std::uint32_t buffer = kBufferDescriptors + bufferIndex * 20u;
+  const std::uint32_t active = machine.read32(kActiveBufferIndex);
+  const std::uint32_t buffer = kBufferDescriptors + active * kBufferDescriptorSize;
   machine.write32(kCurrentBuffer, buffer);
   machine.tick(15);
-  machine.call1({kSelectGeometry, 0x80028C44u}, machine.read32(kGeometryStates + bufferIndex * 28u));
+  machine.call1({kSelectGeometry, 0x80028C44u}, machine.read32(kGeometryStates + active * 28u));
   machine.tick(4);
   machine.call3({kClearMainOt, 0x80028C54u}, {0, 0, buffer});
   machine.tick(3);
-  machine.call1({kSelectOtRoots, 0x80028C60u}, bufferIndex);
+  machine.call1({kSelectOtRoots, 0x80028C60u}, active);
 
   const std::int16_t mode = static_cast<std::int16_t>(machine.read16(kRenderMode));
   machine.tick(6);
