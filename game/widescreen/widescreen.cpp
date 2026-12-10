@@ -11,8 +11,8 @@
 #include <cstdint>
 #include <cstdlib>
 #include <limits>
-#include <optional>
 #include <lucent/log.h>
+#include <optional>
 
 namespace tekken3::widescreen {
 namespace {
@@ -151,7 +151,7 @@ const StageTileWedge &WidescreenProjection::stageWedge() const {
 }
 
 psx::present::PictureBeyondBuffer WidescreenProjection::pictureBeyondBuffer(Core &core) const {
-  return session(core).marginPicture.sealed();
+  return session(core).marginPicture.submitted(core);
 }
 
 void WidescreenProjection::publishDimensions(Core &core, psx::present::GuestProjectionPlan &plan) const {

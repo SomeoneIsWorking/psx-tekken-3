@@ -42,6 +42,7 @@ add_library(
   game/runtime/runtime.cpp
   game/runtime/session.cpp
   game/widescreen/ground_grid.cpp
+  game/widescreen/margin_picture.cpp
   game/widescreen/stage_tile_wedge.cpp
   game/widescreen/widescreen.cpp)
 target_include_directories(tekken3_game PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/game")
