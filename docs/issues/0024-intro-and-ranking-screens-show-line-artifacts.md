@@ -6,7 +6,7 @@ symptom: stage and character scenes in the intro show alternating-line combing, 
 state_items: S005,S008
 tags: tekken3,rendering,record-path
 created: 2026-10-09
-updated: 2026-10-10
+updated: 2026-12-10
 ---
 
 ## Observed
@@ -39,7 +39,17 @@ undrawn row repeating the drawn row of its pair; the VRAM image stays woven and 
 `tests/test_record_raster.cpp` fails before and passes after. Shots at fields 3,200, 6,000 and 13,001 (4:3) are clean;
 `recordcheck` mismatched=0 on 13,010 of 13,010 presents.
 
-## Still true
+## Progressive (2026-12-10)
 
-A static scene drawn one field per frame loses the second field's vertical detail. Weaving only where the two
-fields agree is the way to keep it, and is not done.
+The user, 2026-12-10: "[quote removed]". The one-field picture above doubles every
+row, so edges stepped in two-row bands on every 480i screen, and those are nearly all of them: `disp` at each mode
+change reads 368x480 for attract (mode 2), title menu (4), character select (10), load (11), stage intro and round
+start (8 phases 3, 4) and fight (8 phase 8); only the boot card (256x240) and the movie (368x240) are 240 lines.
+psxport issue 0226 draws every row instead (DuckStation's "disable interlacing") and presents the whole frame.
+
+Shown at ires 0, fps60, 16:9, sink 3840x2160, unpaced (`scratch/t3fix/before1`, `after1`, `after2`): the fight's
+sword and helmet edges are full resolution after and stepped before (`interlace_fight_before_after.png`); the title
+menu, stage intro and VS BATTLE SELECT are clean (`after_sheet.jpg`); `after1` and `after2` match pixel for pixel at
+the frames both shot (stage intro at frame 563, movie at 200, boot at 5). Texture copies per present fell from 253
+to 11 and copy pixels from 58 to 35 Mpx (`[perf] gpu`). The 3D attract scenes (around field 3,200) and the ranking
+screen (mode 17) were not reached in these runs.
