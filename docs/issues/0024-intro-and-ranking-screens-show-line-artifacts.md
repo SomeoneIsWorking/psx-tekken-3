@@ -41,7 +41,7 @@ undrawn row repeating the drawn row of its pair; the VRAM image stays woven and 
 
 ## Progressive (2026-12-10)
 
-The user, 2026-12-10: "[quote removed]". The one-field picture above doubles every
+The user, 2026-12-10: Tekken 3 has widescreen and interlacing problems. The one-field picture above doubles every
 row, so edges stepped in two-row bands on every 480i screen, and those are nearly all of them: `disp` at each mode
 change reads 368x480 for attract (mode 2), title menu (4), character select (10), load (11), stage intro and round
 start (8 phases 3, 4) and fight (8 phase 8); only the boot card (256x240) and the movie (368x240) are 240 lines.
