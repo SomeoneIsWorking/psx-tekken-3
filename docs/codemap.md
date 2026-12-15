@@ -46,6 +46,7 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | `widescreen::WidescreenProjection` | `game/widescreen/widescreen.*` | the guest keeps its retail view and `FUN_80080A40` only latches the plan; the stage and effect clippers cull at the canvas |
 | `widescreen::GroundGrid` | `game/widescreen/ground_grid.*` | `FUN_80048FF8`, the tiled ground, culling at the canvas columns; 4:3 runs the retail body |
 | `widescreen::MarginPicture` | `game/widescreen/margin_picture.*` | Whether the table the frame callback draws (`g_PriorBuffer`) holds picture in the margins: one answer per buffer, set by a body that ran the stage clipper or drew anything; 2D screens pillarbox, an empty table keeps its buffer's answer (issue 0035) |
+| `widescreen::ScrollBackdrop` | `game/widescreen/scroll_backdrop.*` | `StageDraw` (`FUN_8006D7CC`): game type 8's backdrop (`FUN_800B4914`) marks its buffer as world; at 16:9 the backdrop columns beyond retail's seven, as host packets in its bucket |
 | `widescreen::StageTileWedge` | `game/widescreen/stage_tile_wedge.*` | `FUN_8006D95C`'s 6x6 stage-tile selection for a wedge widened in the tangent domain |
 | `field::kEntry`, `kCounter`, `readCounter` | `game/fieldclock/field_clock.*` | libetc VSync and the field count a negative mode returns |
 | tools | `bootstrap.py`, `tools/` | The `external/psxport` fetch (`bootstrap.py`), launcher, provisioning, RE probes |

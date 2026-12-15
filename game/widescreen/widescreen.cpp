@@ -144,6 +144,7 @@ void WidescreenProjection::install(Core &core) const {
   psx::cpu::installNativeOverride(core, kEffectClip, "Tekken3::effectClip", effectClipOverride);
   stageWedge_.install(core);
   groundGrid_.install(core);
+  scrollBackdrop_.install(core);
 }
 
 const StageTileWedge &WidescreenProjection::stageWedge() const {

@@ -4,6 +4,7 @@
 #include "guest_call.h"
 #include "native_dispatch.h"
 #include "runtime/session.h"
+#include "widescreen/guest_arith.h"
 #include "widescreen/widescreen.h"
 
 #include <cstdint>
@@ -39,15 +40,6 @@ constexpr std::uint32_t kFocusRightZ = 0x800ABA24u;
 constexpr std::uint32_t kFadeScale = 0x800AE21Cu;
 
 constexpr std::uint16_t kRowLimit = 0x1E0;
-
-std::int32_t s32(Core &core, std::uint32_t address) {
-  return static_cast<std::int32_t>(core.mem_r32(address));
-}
-
-// Guest 32-bit multiply (low word).
-std::int32_t mul32(std::int32_t a, std::int32_t b) {
-  return static_cast<std::int32_t>(static_cast<std::uint32_t>(a) * static_cast<std::uint32_t>(b));
-}
 
 } // namespace
 

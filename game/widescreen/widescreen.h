@@ -3,6 +3,7 @@
 
 #include "guest_widescreen_projection.h"
 #include "widescreen/ground_grid.h"
+#include "widescreen/scroll_backdrop.h"
 #include "widescreen/stage_tile_wedge.h"
 
 #include <cstdint>
@@ -55,6 +56,7 @@ private:
   GuestBody retailEffectClip_;
   StageTileWedge stageWedge_;
   GroundGrid groundGrid_;
+  ScrollBackdrop scrollBackdrop_;
 };
 
 } // namespace tekken3::widescreen

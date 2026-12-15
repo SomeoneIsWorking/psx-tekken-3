@@ -6,7 +6,7 @@ state_items: S007
 tags: tekken3,widescreen,survey
 status: open
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-15
 ---
 
 ## Surveyed
@@ -37,3 +37,19 @@ No defect was found outside issue 0035.
   guest frame), a host fault; it was not repeated.
 
 Each needs one run with the same probe (control-channel taps only) and a look at its pictures.
+
+## Survey 2026-12-15
+
+Same settings, title-menu taps (`scratch/reports-1215/prac`, `force5`):
+
+- Practice (two Up from Arcade): character select, the PRACTICE MODE card over the stage, MODE SELECT and the
+  1P FREESTYLE panels; the stage fills both margins, the panels keep their 4:3 place. No defect.
+- Tekken Force (three Up): the margins were black. `StageDraw` (`FUN_8006D7CC`) sends game type 8 to the overlay's
+  `ScrollBackdrop` (`FUN_800B4914`), not the stage clipper, so the buffer was pillarboxed; the backdrop is rows of
+  seven 64x64 sprites from the scroll position. Fixed in `game/widescreen/scroll_backdrop.*`: the branch marks the
+  buffer as world, and at 16:9 the columns retail never reaches are drawn into its bucket as host packets, each on
+  retail's slope and map column. Stage 1 shows the street and floor across the margins, tiles continuous at the
+  4:3 edges, walking right and against Crow.
+
+Left: Continue (an arcade loss) and Tekken Ball (game type 7, `StageDraw` calls the overlay's `FUN_800B5A48`;
+unlockable, not on a blank card's menu).
