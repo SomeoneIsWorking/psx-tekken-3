@@ -44,7 +44,7 @@ Ally's compositor and stream is the next thing to read from a run there (`[playc
 
 The stream ran from this Fedora PC to the Ally, with the PC's TV off. The desktop compositor stops pacing frames
 for an output that is off, so every app on it runs slow there; Moonlight/Sunshine show the same. The user fixed it
-in openSU: during remote play its own compositor stage no longer depends on the TV. No psxport or title change.
+in openSU 7339666b (2026-12-12, openSU issue 302): with the TV off KDE let openSU's window update at about 20 Hz, its held frames used up Gamescope's 4 capture buffers and capture fell to the window's pace; the stage now asks for 8. No psxport or title change. A stream still at 30 on a build with it is openSU's step-down or Quality-priority floor.
 
 Checked on HEAD that psxport does not halve presents when its window gets no frame callbacks: a never-mapped
 Wayland surface (MAILBOX) through a VS warp, 5,000 fields at ires 0, fps60, 16:9, sink 3840x2160, unpaced
