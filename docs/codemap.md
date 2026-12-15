@@ -36,8 +36,9 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | `tekken3::Session`, `session(core)` | `game/runtime/session.*` | The per-Core projection plan the widescreen overrides latch and read |
 | `frame::Machine`, `FiniteFrame` | `game/frame/finite_frame.*` | The guest main-loop bodies replaced natively: boot prefix `0x80028BA0`, the two retail initializers as spanning calls, frame barrier `0x800296C4`, display init `0x800B0954` without its VSync wait, and the field step |
 | `frame::FrameDriver`, `CoreMachine` | `game/frame/frame_driver.*` | One display field: logic frame, an armed warp at a boundary with no guest call in flight, then `FiniteFrame::step`; holds the `ResumableGuestCall` a mode body spans fields with |
-| `tekken3::DebugMenu` | `game/debug/debug_menu.*` | The title debug menu (psxport `TitleDebugMenu`): the warp catalogue (p1, p2) |
-| `frame::FightWarp` | `game/frame/fight_warp.*` | The fight arrival: the title menu's VS game start (`0x800DA910`, then `0x8007C30C(1)`), then character select's own exit (phase 3) with both choices written |
+| `tekken3::DebugMenu` | `game/debug/debug_menu.*` | The title debug menu (psxport `TitleDebugMenu`): the warp catalogue (game, p1, p2) |
+| `frame::FightWarp` | `game/frame/fight_warp.*` | The fight arrival: the title menu's game start (`0x800DA910` with arcade, VS or Tekken Ball, then `0x8007C30C(1)`), then the select's own exit with the choices written: mode 10 phase 3 (VS, Tekken Ball) or mode 9 phase 2 (arcade) |
+| `frame::ScreenSkip` | `game/frame/screen_skip.*` | Start on a held screen with no retail Start route, through its own terminal transition: the VS screen (mode 8 phase 4 to phase 5) |
 | `execution::FiniteGuestCall` | `game/execution/finite_guest_call.*` | A guest call that must return within a field, and the account of one that did not |
 | `tekken3::loader` facts | `game/cd/loader_lifecycle.h` | The decoded CD-read lifecycle: wait byte, chain record, callbacks |
 | `cd::installOverrides` | `game/cd/sector_ready_order.*` | Selects at-once libds streams (`CdController::stream_timing`) and keeps their order: class-2 completion before the first sector, ISR before the INT flush |
@@ -46,7 +47,7 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | `widescreen::WidescreenProjection` | `game/widescreen/widescreen.*` | the guest keeps its retail view and `FUN_80080A40` only latches the plan; the stage and effect clippers cull at the canvas |
 | `widescreen::GroundGrid` | `game/widescreen/ground_grid.*` | `FUN_80048FF8`, the tiled ground, culling at the canvas columns; 4:3 runs the retail body |
 | `widescreen::MarginPicture` | `game/widescreen/margin_picture.*` | Whether the table the frame callback draws (`g_PriorBuffer`) holds picture in the margins: one answer per buffer, set by a body that ran the stage clipper or drew anything; 2D screens pillarbox, an empty table keeps its buffer's answer (issue 0035) |
-| `widescreen::ScrollBackdrop` | `game/widescreen/scroll_backdrop.*` | `StageDraw` (`FUN_8006D7CC`): game type 8's backdrop (`FUN_800B4914`) marks its buffer as world; at 16:9 the backdrop columns beyond retail's seven, as host packets in its bucket |
+| `widescreen::StageBackdrop` | `game/widescreen/stage_backdrop.*` | `StageDraw` (`FUN_8006D7CC`): the overlay backdrops mark their buffer as world; at 16:9 the columns retail never reaches, as host packets in their buckets: game type 8's (`FUN_800B4914`) beyond its seven 64x64 columns, Tekken Ball's (`FUN_800B5A48`) beyond its fifteen 32x32 columns plus its sky TILE's margins |
 | `widescreen::StageTileWedge` | `game/widescreen/stage_tile_wedge.*` | `FUN_8006D95C`'s 6x6 stage-tile selection for a wedge widened in the tangent domain |
 | `field::kEntry`, `kCounter`, `readCounter` | `game/fieldclock/field_clock.*` | libetc VSync and the field count a negative mode returns |
 | tools | `bootstrap.py`, `tools/` | The `external/psxport` fetch (`bootstrap.py`), launcher, provisioning, RE probes |
@@ -56,7 +57,7 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | Hop | Owner |
 |---|---|
 | product spine | `ProductHost` → `TitleSession`: `admitExecutable` (framework default) → `registerOverrides` → `startProgram` → `FrameDriver::runBootPrefix` |
-| field | `FrameDriver::stepFrame`: `logicFrame`, `otAttr.beginLogicFrame`, warp, `FiniteFrame::step` |
+| field | `FrameDriver::stepFrame`: `logicFrame`, `otAttr.beginLogicFrame`, warp, Start skip, `FiniteFrame::step` |
 | step | barrier (pad, RCntCNT2 event), presentation commit, audio, CD/XA state, buffer and geometry select, the mode body, OT splice |
 | guest that spans fields | a mode body or initializer runs as a resumable call; held fields still service pad, presentation and audio |
 | presentation | psxport's record path replays the guest's GP0 output; one commit per field at the game's native 60 fps |
@@ -70,6 +71,7 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | title movie | `movie::installOverrides` → psxport `Fmv` over the sector range retail's setup wrote; Start is `Fmv`'s skip |
 | widescreen | `Runtime::guestWidescreenProjection` → `WidescreenProjection` latches into `Session::projectionPlan`; clippers and the stage wedge read that plan; 4:3 runs the retail bodies; `pictureBeyondBuffer` answers from `Session::marginPicture` for `g_PriorBuffer`, each buffer's answer latched by `FrameDriver::stepFrame` |
 | warp | `DebugMenu` (`game/debug/debug_menu.*`, psxport `TitleDebugMenu`) → `FrameDriver::armWarp` → `FightWarp::apply` at a field boundary |
+| Start skip | `FrameDriver::stepFrame` → `ScreenSkip::apply` at a field boundary, on the pad edges the last body saw |
 
 ## Where does it go?
 

@@ -4,9 +4,9 @@ title: The 16:9 survey has not reached continue, practice, Tekken Force or Tekke
 symptom: the widescreen survey of 2026-12-10 covered the boot screens, the movie, the attract loop, options and fights on twelve stages; four screens were not reached
 state_items: S007
 tags: tekken3,widescreen,survey
-status: open
+status: resolved
 created: 2026-12-10
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 ## Surveyed
@@ -53,3 +53,28 @@ Same settings, title-menu taps (`scratch/reports-1215/prac`, `force5`):
 
 Left: Continue (an arcade loss) and Tekken Ball (game type 7, `StageDraw` calls the overlay's `FUN_800B5A48`;
 unlockable, not on a blank card's menu).
+
+## Survey 2026-12-16
+
+Same settings; reached with the warp's new game level (`warp 0/4/7` arcade, `warp 2/4/7` Tekken Ball), which calls the
+menu's own game start with that type and takes the select's own exit (`scratch/t3work/`).
+
+- Continue: an arcade fight lost by an idle P1 (Yoshimitsu against Eddy in the jungle) runs mode 8 phase 9, then
+  phase 10, the CONTINUE? 9..1 countdown over YOU LOSE for 808 fields, then the ranking. The jungle stage fills both
+  margins; the text keeps its 4:3 place (`cont3/sheet.jpg`). No defect.
+- Tekken Ball: the margins were black. `StageDraw` sends game type 7 to the overlay's `BallBackdrop`
+  (`FUN_800B5A48`), not the stage clipper, so the buffer was pillarboxed. Marked as world, the 3D court fills the
+  margins and the backdrop leaves them unfilled: retail draws 15 columns of 32x32 sprites from x in (-32, 0], from a
+  32x8 map (`0x800B6660`..), and a 368-wide sky TILE above them. Fixed in `game/widescreen/stage_backdrop.*` (the
+  renamed `scroll_backdrop.*`, now the one `StageDraw` owner): the columns left of retail's and the TILE's margins
+  are drawn in their buckets as host packets, the scroll recomputed through the overlay's own `ApplyMatrixLV`
+  and horizon calls; every frame the recomputed column 0 must equal retail's first sprite (xy and uv/CLUT) or the
+  product stops. Standing, walking right and walking left show the beach, the sky and the court across the canvas
+  (`ball5/sheet.jpg`).
+
+Two findings:
+
+- At the camera's leftmost angle (scroll 997) column -2 is map column 31, the panorama's east cliff, beside map
+  column 0, its west jungle: the map is one 1,024-pixel strip whose ends do not join (`ball7/map.png`), and retail's
+  own view stops at map column 1. That outer 22-pixel strip shows the art's own seam.
+- Past the court floor's far edge a black wedge remains on some angles (issue 0037).

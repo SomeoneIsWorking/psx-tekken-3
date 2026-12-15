@@ -16,7 +16,7 @@ Title hops only. Each row is where Tekken 3 joins a psxport feature hop (`psxpor
 
 | hop | joins | owner |
 |---|---|---|
-| 1 | psxport F-TURN.2 | `game/frame/frame_driver.cpp:FrameDriver::stepFrame` — logic frame, an armed warp, then `FiniteFrame::step` |
+| 1 | psxport F-TURN.2 | `game/frame/frame_driver.cpp:FrameDriver::stepFrame` — logic frame, an armed warp, the held-screen Start skip, then `FiniteFrame::step` |
 | 2 | psxport F-TURN.2 | `game/frame/finite_frame.cpp:FiniteFrame::step` — the native main-loop body; mode bodies run as spanning calls |
 
 ## F-INPUT
@@ -50,5 +50,5 @@ Title hops only. Each row is where Tekken 3 joins a psxport feature hop (`psxpor
 
 | hop | joins | owner |
 |---|---|---|
-| 1 | psxport F-DEBUG.1 | `game/debug/debug_menu.cpp:tekken3::DebugMenu` — `warp character <p1>/vs character <p2>` (catalogue) |
-| 2 | psxport F-DEBUG.1 | `game/frame/fight_warp.cpp:FightWarp::apply` — the menu's VS start (`0x800DA910`), then character select's own exit |
+| 1 | psxport F-DEBUG.1 | `game/debug/debug_menu.cpp:tekken3::DebugMenu` — `warp <game>/character <p1>/vs character <p2>` (catalogue; games ARCADE MODE, VS MODE, TEKKEN BALL MODE, named from the menu's own table) |
+| 2 | psxport F-DEBUG.1 | `game/frame/fight_warp.cpp:FightWarp::apply` — the menu's game start (`0x800DA910`) with the chosen type, then the select's own exit (mode 10 phase 3, or mode 9 phase 2) |

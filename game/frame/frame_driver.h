@@ -2,6 +2,7 @@
 
 #include "frame/fight_warp.h"
 #include "frame/finite_frame.h"
+#include "frame/screen_skip.h"
 #include "game_runtime.h"
 #include "resumable_guest_call.h"
 
@@ -55,7 +56,7 @@ private:
   psx::cpu::ResumableGuestCall spanningCall_;
 };
 
-// One display field: an armed warp at the boundary, then the native main loop body (FiniteFrame::step) on a
+// One display field: an armed warp and a held screen's Start skip at the boundary, then the native main loop body (FiniteFrame::step) on a
 // Machine; also the boot prefix and the three overridden entries.
 class FrameDriver final : public psx::game::FrameDriver {
 public:
@@ -73,8 +74,8 @@ public:
   // Dispatches the retail entry at core.pc until the native main asks for the host transfer.
   void runBootPrefix(Core &core);
   void stepFrame(Core &core, std::uint32_t frame) override;
-  // Arms a P1/P2 fight arrival; later field boundaries take it through the menu and character select.
-  std::string armWarp(std::uint32_t first, std::uint32_t second);
+  // Arms a game/P1/P2 fight arrival; later field boundaries take it through the menu and character select.
+  std::string armWarp(std::uint32_t game, std::uint32_t first, std::uint32_t second);
 
 private:
   static void mainOverride(Core *core);
@@ -86,6 +87,7 @@ private:
   Machine &machine_;
   StepState stepState_;
   FightWarp warp_;
+  ScreenSkip skip_;
   bool bootStarted_ = false;
   bool bootComplete_ = false;
 };

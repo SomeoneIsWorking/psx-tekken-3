@@ -1,4 +1,4 @@
-// debug_menu.h — Tekken 3's debug menu: the VS fight warp through the menu's game start and character select.
+// debug_menu.h — Tekken 3's debug menu: the fight warp (arcade, VS, Tekken Ball) through the menu's game start and character select.
 #pragma once
 
 #include "title_debug_menu.h"

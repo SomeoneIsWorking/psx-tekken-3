@@ -215,6 +215,7 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
     core.rsub.otAttr.beginLogicFrame(frame);
     if (stepState_.stage == Stage::Running) {
       warp_.apply(machine_);
+      skip_.apply(machine_);
     }
   }
   game_.perf.markPre();
@@ -225,8 +226,8 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
   game_.perf.frameEnd();
 }
 
-std::string FrameDriver::armWarp(std::uint32_t first, std::uint32_t second) {
-  return warp_.arm(first, second);
+std::string FrameDriver::armWarp(std::uint32_t game, std::uint32_t first, std::uint32_t second) {
+  return warp_.arm(game, first, second);
 }
 
 } // namespace tekken3::frame
