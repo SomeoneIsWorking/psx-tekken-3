@@ -6,7 +6,7 @@ symptom: `recordcheck` mismatched > 0 on fields 1,442-1,926 (title menu), 2,610-
 state_items: S005
 tags: tekken3,record-path,recordcheck
 created: 2026-10-29
-updated: 2026-12-05
+updated: 2026-12-16
 ---
 
 ## Measured
@@ -25,11 +25,21 @@ replay, which neither touches. Shown on HEAD with the same 1,700-field 4:3 boot 
 as shipped, 259 of 1,701 presents mismatch (title menu 3,264 pixels at (102,316)); with the device's dither switched off
 under gdb (`set var psx_gpu_dither_mode = DITHER_OFF`), 11 of 1,701.
 
-## Not established
+## The 11 left (2026-12-16, from the menu body)
 
 The 11 left are title-menu presents 1,442-1,452 with 4-66 pixels on rows 360-361, the record one step darker in every
-channel (`0x0000` against `0x0421`, `0x3def` against `0x4210`): a rounding difference in one draw on those rows, not
-traced. Next: the entry covering (169,360) at present 1,447 and its GP0 words.
+channel (`0x0000` against `0x0421`, `0x3def` against `0x4210`). The only draw on those rows is the main menu's
+(`Mode4_MainMenu` `0x800DB5B4`, decompiled from a RAM image at mode 4) highlight line: two opaque `POLY_G4` quads at
+y 360-362, x 0-184 from black to `uVar8` and 184-368 back to black, `uVar8` being `0xF8F8F8` scaled by `0x800EBFC4`.
+That scale climbs `0x18` a field from 0 to `0x100` each time the menu settles: about eleven fields whose vertex
+colours are not multiples of 8, the same count as the mismatched presents; at `0x100` every vertex colour is a
+multiple of 8 and the presents match. So the step is how psxport's record raster turns an interpolated 8-bit gouraud
+colour into 5 bits, against the device's truncation, on undithered gouraud draws: a framework rasterizer question,
+not a Tekken draw.
+
+Next, in psxport: the record raster's gouraud colour quantization against Beetle's for a `POLY_G4` whose vertex
+colours are not multiples of 8 (this line is a ready case: `warp`-free, the title menu at field 1,442). A change
+there touches presentation, so it is checked on Tomba 2 and Spyro as well.
 
 ## Transcripts (2026-12-05)
 
