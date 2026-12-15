@@ -4,9 +4,9 @@ title: The stream overlay reads 30 fps
 symptom: playing on the Ally through a stream, the frame-rate overlay never went over 30 and read 18 at the fault dialog
 state_items: S008
 tags: tekken3,cadence,cost
-status: open
+status: resolved
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-15
 ---
 
 ## Report
@@ -39,3 +39,17 @@ The Ally's own presents were not measured: it was unreachable, and pacing needs 
 dialog the game had stopped, so the 18 there measures the dialog. A swapchain with no free image skips that
 field's sink (`render/present_sink.h` `acquireSink`, non-blocking); whether that halves the shown rate under the
 Ally's compositor and stream is the next thing to read from a run there (`[playcheck] presents:`, `[sinkidle]`).
+
+## Cause (2026-12-15): the host compositor, external
+
+The stream ran from this Fedora PC to the Ally, with the PC's TV off. The desktop compositor stops pacing frames
+for an output that is off, so every app on it runs slow there; Moonlight/Sunshine show the same. The user fixed it
+in openSU: during remote play its own compositor stage no longer depends on the TV. No psxport or title change.
+
+Checked on HEAD that psxport does not halve presents when its window gets no frame callbacks: a never-mapped
+Wayland surface (MAILBOX) through a VS warp, 5,000 fields at ires 0, fps60, 16:9, sink 3840x2160, unpaced
+(`scratch/reports-1215/cad2`), presented every field (`presentseq` `fields=1/1` throughout the fight) with 18
+`[sinkidle]` skips over the run and `[playcheck] presents:` p50 4.25 ms; GPU 3.9-5.5 ms per fight present at 8x on
+the RX 6700 (`gputime`). `acquireSink` skips only when SDL's in-flight fence is unsignalled; the pinned SDL fork's
+`vkAcquireNextImageKHR` itself waits without timeout (`SDL_gpu_vulkan.c`), so a compositor that holds every image
+would hold the guest thread, not halve the presents.
