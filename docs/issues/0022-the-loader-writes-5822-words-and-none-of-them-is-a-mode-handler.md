@@ -1,12 +1,12 @@
 ---
 id: 22
 title: The loader writes 5,822 words, and none of them is a mode handler — so 0050's interior-word case is not on the mode path
-status: open
+status: resolved
 symptom: psxport issue 0050 measured that an interior-word write cannot revoke a translated block, and this loader writes code into RAM at run time
 state_items: S003
 tags: tekken3,invalidation,interior-word,loader,measured-absence
 created: 2026-09-29
-updated: 2026-12-05
+updated: 2026-12-15
 ---
 
 ## Update 2026-10-09
@@ -126,3 +126,11 @@ the instruction words rather than carried over from a previous reading.
 ## Transcripts (2026-12-05)
 
 The session transcripts hold no user remark and no later measurement of the written-range overlap after the 2026-10-09 update; it stays open.
+
+## Resolved 2026-12-15: the premise is gone
+
+The interior-word case was Lightrec's (psxport issue 0050). Lightrec left the product on 2026-11-16; psxport's own
+recompiler drops every translated block whose RAM range overlaps a written range, interior words included
+(`runtime/cpu/recompiler/block_cache.cpp` `BlockCache::invalidateRam`, reached from the one invalidation owner
+`runtime/cpu/invalidation.cpp` for CPU stores, DMA and loads). On HEAD a boot through the title menu into Tekken Force,
+whose overlay loads over the executable's tail, ends `faults=0` with 6,471 invalidations (`scratch/reports-1215/force6`, 3,200 fields).
