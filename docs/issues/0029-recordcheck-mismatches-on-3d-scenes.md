@@ -1,7 +1,7 @@
 ---
 id: 29
 title: recordcheck reports thousands of mismatched pixels on the 3D scenes and fights at 4:3
-status: open
+status: resolved
 symptom: `recordcheck` mismatched > 0 on fields 1,442-1,926 (title menu), 2,610-6,151 (intro scenes) and every demo fight, at 4:3 and 16:9; issue 0024 had 0 on all of them
 state_items: S005
 tags: tekken3,record-path,recordcheck
@@ -44,3 +44,29 @@ there touches presentation, so it is checked on Tomba 2 and Spyro as well.
 ## Transcripts (2026-12-05)
 
 A 2026-10-29 review flagged this issue as filed without a trace while psxport present-path commits `e83b441c` and `131ee4db` landed in the same pass; no later trace or user remark appears in the transcripts. It stays open.
+
+## Fix (2026-12-16)
+
+The record raster took a gouraud colour by interpolating each corner's value (stored in 1/128 steps) in floats and
+taking the whole part. The console steps an 8.24 sum one pixel at a time, so its value at a pixel is often exactly a
+whole number, and on a multiple of 8 a float interpolation a hair below it lands one 5-bit step darker. That is this
+line: at a fade scale of `0x18` its right end is 23, its slope 23/184 = 1/8 a pixel, and its value at x = 60 is exactly
+8.0 (`0x0421`), which the record drew as 7.x (`0x0000`).
+
+psxport now hands `record.frag` each triangle's colour as the console's integers (its value at the shape's first
+pixel and its steps right and down, `runtime/psx/shaders_gpu/record_colour.glsl`) and sums them at the pixel as the
+console does; a curved patch's sub-triangles still interpolate their corners' colours. Nothing else in the setup
+changed (psxport `3a6ec93e`).
+
+## Shown
+
+The title menu's fade, hidden, 4:3, shot at each fade step (`scratch/gouraud/fade.py`, `check.py`, `check8.py`): at
+1x every pixel of rows 360-361 equals the console's sum for the scale's colour (23, 69, 116, 162, 209), x = 60 at 23
+reads 8; at `ires=0` (8x, 2944x3840) all 47,104 line pixels of each shot equal the console's sum at that scale, and
+two runs give byte-identical shots of each fade step.
+
+Other titles, hidden, `ires=0`, `fps60=1`, sink 3840x2160, two runs each. Spyro 1 paused at its first frame and
+stepped 900 frames: both shots byte-identical, the picture sane. Tomba! 2 (`PSXPORT_AUTO_SKIP=1`, paused, stepped
+1,000 fields, the field outside Tomba's house): the picture is sane and every static gouraud-lit surface is identical
+between the runs. The runs differ only on moving things (Tomba, a seagull, a flower, a sign), because Tomba's pause
+lands on a different field each run.
