@@ -1,0 +1,42 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Tekken 3 Revamped",
+  "repo": "SomeoneIsWorking/psx-tekken-3",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Tekken 3 disc (.chd)",
+      "help": "A .chd image of the original PlayStation disc of Tekken 3.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "chd"
+          ]
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "Tekken_3_Revamped.exe",
+      "Tekken_3_Revamped.app",
+      "AppRun"
+    ],
+    "env": {
+      "APPDIR": "{install}",
+      "PSXPORT_TEKKEN3_DISC": "{input:game}",
+      "PSXPORT_USER_DATA": "{data}"
+    }
+  },
+  "saves": [
+    "{data}/tekken3/card.mcr",
+    "{data}/tekken3/*.sav",
+    "{data}/tekken3_port/settings.ini",
+    "{data}/Tekken_3_Revamped/settings.ini"
+  ],
+  "exit_codes": {
+    "0": "ok"
+  }
+}
