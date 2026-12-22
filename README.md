@@ -1,86 +1,81 @@
-# Tekken 3
+# Tekken 3 Revamped
 
-PC-native PlayStation port of Tekken 3, built on
-[psxport](https://github.com/SomeoneIsWorking/psxport).
+Play *Tekken 3* on your PC, from your own PlayStation disc. It runs at 60 fps, as the original does.
+
+![The same forest frame at the original 4:3 and in 16:9](docs/media/widescreen-comparison.png)
+*The original 4:3 and 16:9: the stage, trees and floor go on into the wider picture.*
+
+## What the port adds
+
+- **Widescreen.** The view is wider and shows more of the level. Nothing is stretched. Health bars and text keep their
+  size and place.
+- **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
+- **No waiting for the disc.** The game's own loading waits are cut short.
+
+## What you need
+
+A disc image of the game. No game files come with the download.
+
+| Game | Version | Disc |
+|---|---|---|
+| Tekken 3 | USA | `SLUS_004.02` |
+
+Other regions and revisions are refused. The current release reads `.chd` images only. The next one also reads
+`.bin`/`.cue`.
+
+## Play
+
+1. Download the file for your system from the [latest release](https://github.com/SomeoneIsWorking/psx-tekken-3/releases/latest):
+
+   | System | File |
+   |---|---|
+   | Windows 10 or 11, 64-bit | `-windows-x86_64.zip`: unpack it and open the `.exe` |
+   | Linux, 64-bit, Steam Deck included | `.AppImage`: make it executable and open it |
+
+2. The first screen asks for your disc image. Choose it once; the program remembers it.
+
+   It needs a graphics card with Vulkan support.
+
+Play with a controller or the keyboard. Esc opens the port's own menu, with the picture settings and the options
+above; F11 switches full screen.
+
+| PlayStation button | Key |
+|---|---|
+| D-pad | Arrow keys or W A S D |
+| Cross, Circle, Square, Triangle | K, L, J, I |
+| L1, R1, L2, R2 | Q, E, 1, 3 |
+| Start, Select | Enter, Right Shift or Tab |
 
 ## Screenshots
 
 ![Lei and Jin square off on the Hong Kong stage in 16:9](docs/media/fight-hong-kong.png)
-
-![Hwoarang's high kick over the temple in the intro, 16:9](docs/media/intro-temple.png)
-
 ![Yoshimitsu and Xiaoyu in the forest, 16:9](docs/media/fight-forest.png)
+![Hwoarang's high kick over the temple in the intro, 16:9](docs/media/intro-temple.png)
+![A throw from the intro at 60 fps](docs/media/gameplay-60fps.webp)
 
-![The same forest frame at the original 4:3 and in 16:9](docs/media/widescreen-comparison.png)
+## Known problems
 
-The same frame at 4:3 and 16:9: the stage, trees and floor continue into the added margins; nothing is stretched.
+In v0.2.1, the current release:
 
-![A throw from the attract intro at 60 fps](docs/media/gameplay-60fps.webp)
+- **Testing so far is light.** Arcade, VS and Tekken Ball fights start and run; no mode has been played through to its
+  ending in this port.
+- **A second controller probably does not work yet**, so expect to fight the computer only.
+- In widescreen, a black wedge can show at the edge of the floor in Tekken Ball.
+- There is no macOS file for v0.2.1. The macOS file of
+  [v0.2.0](https://github.com/SomeoneIsWorking/psx-tekken-3/releases/tag/v0.2.0) is still there.
 
-A throw from the attract intro: every field is a new frame at the game's native 60 fps, in 16:9.
+Press B in the game to save a report of what went wrong, or [open an
+issue](https://github.com/SomeoneIsWorking/psx-tekken-3/issues).
 
-The factual capability inventory and current focus live in `docs/project-state.md`; the ordered
-binary-evidence dependency chain and per-step RE status live in `docs/re-frontier.md`. Tekken 3
-(`SLUS_004.02`) already runs at 60 fps, so this port exposes no fps60/interpolation option and no
-native-renderer option. Its rendering target is the measured guest path plus true widescreen.
+## For developers
 
-## Build and launch the player
+The port is C++ on [psxport](https://github.com/SomeoneIsWorking/psxport). [docs/development.md](docs/development.md)
+says how to build it, how it works and where everything is.
 
-Install `uv`, CMake, Git, a compatible C/C++ toolchain, SDL3, SDL3_image, FreeType, and zstd. Then
-pass the USA CHD, set `PSXPORT_TEKKEN3_DISC`, copy `.env.example` to the gitignored `.env`, or place
-one `*.chd` in the repository root:
+## Legal
 
-```sh
-./run.sh "/path/to/Tekken 3 (USA).chd"
-```
+The code's licence is in [LICENSE](LICENSE).
 
-After the disc source has been configured, `./run.sh` with no arguments is the stable default. It
-uses the frozen uv environment, resolves the recorded psxport framework, provisions and verifies
-`SLUS_004.02`, loads it as runtime data, builds `tekken3_port`, and launches that native/interpreter
-product. It never substitutes the framework smoke target, a test,
-or a boundary probe. `./run.sh --prepare-only` exercises the same provisioning and player build
-without launching a game process. Ghidra and other maintainer RE tools are not player prerequisites.
-
-## Build
-
-There are no unit tests or gates. Build with Clang:
-
-```sh
-CC=clang CXX=clang++ uv run --frozen python external/psxport/tools/port/consumer_build.py --build build/agent --target tekken3_port
-```
-
-On a Linux host, agents build from `build.toml` instead (re-harness `docs/cpp-build.md`). A new source file goes in both
-lists, since every other host and CI build with CMake:
-
-```sh
-uv run --frozen cpp-build build --build build/cpp
-```
-
-`tekken3::Runtime` (`game/runtime/runtime.*`) owns framework-facing game behavior; `docs/codemap.md`
-lists every owner and `docs/features.md` where each joins a psxport feature.
-
-`tekken3_port` is the only player product. The asset-free gate proves that it links to the shared
-interpreter and title-native owners, but it contains no game bytes and therefore claims no
-verified frame or gameplay yet.
-See `titles/tekken3/README.md` for the measured target, `docs/re-frontier.md` for what has and has not
-been reverse-engineered, and `docs/issues/` for the open blockers.
-
-## Provision the selected executable
-
-Pass the USA CHD directly, set `PSXPORT_TEKKEN3_DISC`, copy `.env.example` to the gitignored `.env`,
-or place one `*.chd` in the repository root. The command extracts the nested disc file and refuses
-unless all tracked identity and PS-X EXE header fields match:
-
-```sh
-cmake --build build --target discdump
-python3 tools/provision_executable.py "/path/to/Tekken 3 (USA).chd"
-```
-
-The output is `scratch/bin/tekken3/SLUS_004.02`. Disc images and extracted executables are never
-committed, and the provisioner checks the tracked identity and PS-X EXE header fields against the
-real bytes on every run. `titles/tekken3/README.md` records the startup model.
-
-The current product discriminator is bounded guest work on psxport's interpreter compared with the
-independent Mednafen oracle; the retired interpreter probe is not a current gate.
+This is a fan project, not affiliated with or endorsed by the owners of the game, who hold all rights to it.
 
 Built with AI assistance (Claude and other LLMs).
