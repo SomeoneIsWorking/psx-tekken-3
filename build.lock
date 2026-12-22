@@ -1,0 +1,7 @@
+{
+  "psxport": {
+    "git": "https://github.com/SomeoneIsWorking/psxport.git",
+    "ref": "main",
+    "revision": "0f5a1b84f71a09a3abf98b44914e778a56a34acc"
+  }
+}
