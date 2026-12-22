@@ -3,7 +3,14 @@ name = "tekken3-launcher"
 version = "0.1.0"
 description = "Locked bootstrap environment for the Tekken 3 port"
 requires-python = ">=3.11"
-dependencies = ["pillow>=10,<12"]
+dependencies = [
+    # Builds from build.toml on Linux (re-harness docs/cpp-build.md).
+    "cpp-build",
+    "pillow>=10,<12",
+]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+cpp-build = { git = "https://github.com/SomeoneIsWorking/re-harness.git", subdirectory = "tools" }

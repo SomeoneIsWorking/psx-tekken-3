@@ -49,6 +49,13 @@ There are no unit tests or gates. Build with Clang:
 CC=clang CXX=clang++ uv run --frozen python external/psxport/tools/port/consumer_build.py --build build/agent --target tekken3_port
 ```
 
+On a Linux host, agents build from `build.toml` instead (re-harness `docs/cpp-build.md`). A new source file goes in both
+lists, since every other host and CI build with CMake:
+
+```sh
+uv run --frozen cpp-build build --build build/cpp
+```
+
 `tekken3::Runtime` (`game/runtime/runtime.*`) owns framework-facing game behavior; `docs/codemap.md`
 lists every owner and `docs/features.md` where each joins a psxport feature.
 
