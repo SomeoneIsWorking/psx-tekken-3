@@ -20,8 +20,7 @@ A disc image of the game. No game files come with the download.
 |---|---|---|
 | Tekken 3 | USA | `SLUS_004.02` |
 
-Other regions and revisions are refused. The current release reads `.chd` images only. The next one also reads
-`.bin`/`.cue`.
+Other regions and revisions are refused. Both `.chd` and `.bin`/`.cue` images work.
 
 ## Play
 
@@ -31,6 +30,7 @@ Other regions and revisions are refused. The current release reads `.chd` images
    |---|---|
    | Windows 10 or 11, 64-bit | `-windows-x86_64.zip`: unpack it and open the `.exe` |
    | Linux, 64-bit, Steam Deck included | `.AppImage`: make it executable and open it |
+   | macOS 13.3 or later | `-macos-arm64.zip` for Apple silicon, `-macos-x86_64.zip` for Intel: unpack it and open the app; macOS asks you to allow it the first time |
 
 2. The first screen asks for your disc image. Choose it once; the program remembers it.
 
@@ -55,14 +55,13 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.2.1, the current release:
+In v0.3.0, the current release:
 
 - **Testing so far is light.** Arcade, VS and Tekken Ball fights start and run; no mode has been played through to its
   ending in this port.
 - **A second controller probably does not work yet**, so expect to fight the computer only.
 - In widescreen, a black wedge can show at the edge of the floor in Tekken Ball.
-- There is no macOS file for v0.2.1. The macOS file of
-  [v0.2.0](https://github.com/SomeoneIsWorking/psx-tekken-3/releases/tag/v0.2.0) is still there.
+- The macOS version has not been tried on a real Mac.
 
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-tekken-3/issues).
