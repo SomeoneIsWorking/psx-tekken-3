@@ -61,7 +61,7 @@ In v0.3.0, the current release:
   ending in this port.
 - **A second controller probably does not work yet**, so expect to fight the computer only.
 - In widescreen, a black wedge can show at the edge of the floor in Tekken Ball.
-- The macOS version has not been tried on a real Mac.
+- The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-tekken-3/issues).
