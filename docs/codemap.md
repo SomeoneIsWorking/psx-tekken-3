@@ -4,7 +4,7 @@ Where code lives in the Tekken 3 port. Capability state is in `docs/project-stat
 `docs/features.md`, the evidence chain in `external/tekken3-decomp/docs/re-frontier.md`, atomic work in `docs/issues/`. The framework
 side is `external/psxport/docs/codemap.md`.
 
-Product path: `run.sh` → `tools/run.py` (provision, build) → the framework main (`psxport_add_product`, target
+Product path: `run.sh` → `cpp-build run` (Linux) or `tools/run.py` → the framework main (`psxport_add_product`, target
 `tekken3_port`) → `psx::host::ProductHost` over `tekken3::createCatalog` → `TitleSession` → `tekken3::Runtime`
 (`registerOverrides`, `startProgram`) → `tekken3::frame::FrameDriver::stepFrame` once per display field on
 psxport's Lightrec executor.
@@ -50,7 +50,7 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | `widescreen::StageBackdrop` | `game/widescreen/stage_backdrop.*` | `StageDraw` (`FUN_8006D7CC`): the overlay backdrops mark their buffer as world; at 16:9 the columns retail never reaches, as host packets in their buckets: game type 8's (`FUN_800B4914`) beyond its seven 64x64 columns, Tekken Ball's (`FUN_800B5A48`) beyond its fifteen 32x32 columns plus its sky TILE's margins |
 | `widescreen::StageTileWedge` | `game/widescreen/stage_tile_wedge.*` | `FUN_8006D95C`'s 6x6 stage-tile selection for a wedge widened in the tangent domain |
 | `field::kEntry`, `kCounter`, `readCounter` | `game/fieldclock/field_clock.*` | libetc VSync and the field count a negative mode returns |
-| tools | `bootstrap.py`, `tools/` | The `external/psxport` fetch (`bootstrap.py`), launcher, provisioning, RE probes |
+| tools | `bootstrap.py`, `tools/` | The `external/psxport` fetch (`bootstrap.py`) and launcher where `cpp-build` does not run, RE probes |
 
 ## The frame turn
 

@@ -12,7 +12,7 @@ goal.
 
 Success conditions:
 
-- `./run.sh` provisions the required user assets and launches the intended Tekken 3 product without
+- `./run.sh` builds and launches the intended Tekken 3 product without
   offline guest-code generation or maintainer-only RE tools.
 - The gameplay product executes nonzero Lightrec blocks and routes native overrides and
   address-based original calls through the shipping dispatcher. The dynarec remains the default and

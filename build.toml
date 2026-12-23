@@ -6,6 +6,8 @@ psxport = { git = "https://github.com/SomeoneIsWorking/psxport.git", ref = "main
 uses = ["psxport"]
 includes = ["game"]
 export_symbols = true
+# ./run.sh is the player's: a shown window, with psxport's menu and fonts.
+run_environment = { PSXPORT_SHOW_WINDOW = "1", PSXPORT_ASSET_DIR = "{psxport}" }
 values = { CATALOG = "tekken3::createCatalog", CATALOG_HEADER = "product/catalog.h" }
 sources = [
   "game/cd/sector_ready_order.cpp",

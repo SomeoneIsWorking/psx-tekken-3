@@ -38,6 +38,7 @@ or a clone of its main where there is none. psxport's `tools/psxport_fetch.py`, 
 edit is immediately this game's framework. Framework edits happen in the workspace's `psxport`,
 never here.
 
-`./run.sh` hands off to `bootstrap.py` and `tools/run.py`, which provision and identity-check the
-user's disc executable, build `tekken3_port`, and launch it. CMake owns compiler discovery; the
+On Linux `./run.sh` is `cpp-build run`: it builds `tekken3_port` from `build.toml` into `build/run` and starts it. On
+macOS, and for a shortcut that starts `build/player` (`PSXPORT_RUN_BUILT`), it is `bootstrap.py` and `tools/run.py`.
+The product finds the disc and checks the executable on it itself. In that path CMake owns compiler discovery; the
 launcher adds no compiler-identity allowlists, denylists, or forced compiler selections.

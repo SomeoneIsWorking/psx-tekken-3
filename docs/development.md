@@ -12,8 +12,8 @@ fetches it when it is missing.
 
 ## Run from source
 
-`./run.sh` sets up the Python environment, fetches psxport, builds the game and starts it. It needs `uv`, Git, CMake,
-Ninja and a C++20 compiler, and names the install command for anything missing. The disc comes from the game's first
+`./run.sh` fetches psxport, builds the game and starts it; on Linux that is `cpp-build run`, which builds into
+`build/run`. It needs `uv`, Git, CMake, Ninja and a C++20 compiler. `./run.sh /path/to/disc.chd` plays that disc. The disc comes from the game's first
 screen, the environment, `.env` (see `.env.example` where there is one) or a `.chd` in the repository's top folder.
 
 ## Build
