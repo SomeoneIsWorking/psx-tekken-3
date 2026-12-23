@@ -11,6 +11,9 @@ game/movie/title_movie.cpp
 game/render/gpu_queue_timeout.cpp
 game/runtime/runtime.cpp
 game/runtime/session.cpp
+game/save/progress_save.cpp
+game/save/save_page.cpp
+game/widescreen/ball_gauges.cpp
 game/widescreen/ground_grid.cpp
 game/widescreen/margin_picture.cpp
 game/widescreen/stage_backdrop.cpp

@@ -48,6 +48,9 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | `widescreen::GroundGrid` | `game/widescreen/ground_grid.*` | `FUN_80048FF8`, the tiled ground, culling at the canvas columns; 4:3 runs the retail body |
 | `widescreen::MarginPicture` | `game/widescreen/margin_picture.*` | Whether the table the frame callback draws (`g_PriorBuffer`) holds picture in the margins: one answer per buffer, set by a body that ran the stage clipper or drew anything; 2D screens pillarbox, an empty table keeps its buffer's answer (issue 0035) |
 | `widescreen::StageBackdrop` | `game/widescreen/stage_backdrop.*` | `StageDraw` (`FUN_8006D7CC`): the overlay backdrops mark their buffer as world; at 16:9 the columns retail never reaches, as host packets in their buckets: game type 8's (`FUN_800B4914`) beyond its seven 64x64 columns, Tekken Ball's (`FUN_800B5A48`) beyond its fifteen 32x32 columns plus its sky TILE's margins |
+| `widescreen::BallGauges` | `game/widescreen/ball_gauges.*` | Tekken Ball's two charge gauges (overlay `FUN_800B49A8`) at the wide picture's bottom corners; installed only while that overlay is resident. Every other fight display is one block around the timer and stays |
+| `save::ProgressSave` | `game/save/progress_save.*` | The one save file through retail's `FUN_8004BEC0` and `FUN_8004C240`; replaces the autosave `FUN_8004C3B8`: always on, creates the file, saves changed options too, keeps the copies of psxport's `CardAutosave` |
+| `save::SavePage` | `game/save/save_page.*` | The option screen's card page (mode 5 page 3): SAVE and LOAD act at once, no AUTO SAVE row, words about saves |
 | `widescreen::StageTileWedge` | `game/widescreen/stage_tile_wedge.*` | `FUN_8006D95C`'s 6x6 stage-tile selection for a wedge widened in the tangent domain |
 | `field::kEntry`, `kCounter`, `readCounter` | `game/fieldclock/field_clock.*` | libetc VSync and the field count a negative mode returns |
 | tools | `bootstrap.py`, `tools/` | The `external/psxport` fetch (`bootstrap.py`) and launcher where `cpp-build` does not run, RE probes |
@@ -84,7 +87,8 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | CD order or loader facts | `game/cd/` |
 | The title movie | `game/movie/` |
 | GPU queue deadline | `game/render/` |
-| Projection, clipping, stage-tile visibility | `game/widescreen/` |
+| Projection, clipping, stage-tile visibility, a display at a side | `game/widescreen/` |
+| The save file, autosave and the save page | `game/save/` |
 | Guest field clock facts | `game/fieldclock/` |
 | Instruction semantics, machine sync, invalidation, input, presentation | `external/psxport` |
 | An executable fact | `titles/tekken3/executable.json` |

@@ -10,6 +10,7 @@ Play *Tekken 3* on your PC, from your own PlayStation disc. It runs at 60 fps, a
 - **Widescreen.** The view is wider and shows more of the level. Nothing is stretched. Health bars and text keep their
   size and place.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
+- **Saves by itself.** Records, unlocked characters and options are saved without asking. Nothing mentions a memory card.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 
 ## What you need

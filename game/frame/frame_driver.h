@@ -5,6 +5,8 @@
 #include "frame/screen_skip.h"
 #include "game_runtime.h"
 #include "resumable_guest_call.h"
+#include "save/save_page.h"
+#include "widescreen/ball_gauges.h"
 
 #include <array>
 #include <cstdint>
@@ -56,8 +58,8 @@ private:
   psx::cpu::ResumableGuestCall spanningCall_;
 };
 
-// One display field: an armed warp and a held screen's Start skip at the boundary, then the native main loop body (FiniteFrame::step) on a
-// Machine; also the boot prefix and the three overridden entries.
+// One display field: an armed warp and a held screen's Start skip at the boundary, then the native main loop body
+// (FiniteFrame::step) on a Machine; also the boot prefix and the three overridden entries.
 class FrameDriver final : public psx::game::FrameDriver {
 public:
   // The shipping driver, on a CoreMachine over the Game's core.
@@ -88,6 +90,8 @@ private:
   StepState stepState_;
   FightWarp warp_;
   ScreenSkip skip_;
+  save::SavePage savePage_;
+  widescreen::BallGauges ballGauges_;
   bool bootStarted_ = false;
   bool bootComplete_ = false;
 };

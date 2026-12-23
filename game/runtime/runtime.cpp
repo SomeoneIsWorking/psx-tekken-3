@@ -8,6 +8,7 @@
 #include "movie/title_movie.h"
 #include "render/gpu_queue_timeout.h"
 #include "runtime/session.h"
+#include "save/progress_save.h"
 
 namespace tekken3 {
 namespace {
@@ -33,6 +34,7 @@ void Runtime::registerOverrides(Game &game) {
   cd::installOverrides(game.core);
   movie::installOverrides(game.core);
   render::installOverrides(game.core);
+  save::ProgressSave::installOverrides(game.core);
   projection_.install(game.core);
 }
 

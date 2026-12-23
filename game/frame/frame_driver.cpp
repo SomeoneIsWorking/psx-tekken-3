@@ -196,6 +196,7 @@ void FrameDriver::runBootPrefix(Core &core) {
                   FiniteFrame::kMain);
     std::abort();
   }
+  save::rewordAutosaveError(core);
   lucent::info("boot", "Tekken 3 finite main prefix complete; native driver owns loop 0x80028BCC");
 }
 
@@ -216,6 +217,8 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
     if (stepState_.stage == Stage::Running) {
       warp_.apply(machine_);
       skip_.apply(machine_);
+      savePage_.apply(core);
+      ballGauges_.follow(core);
     }
   }
   game_.perf.markPre();
