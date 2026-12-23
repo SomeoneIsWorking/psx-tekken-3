@@ -57,12 +57,12 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.3.0, the current release:
+In v0.3.1, the current release:
 
 - **Testing so far is light.** Arcade, VS and Tekken Ball fights start and run; no mode has been played through to its
   ending in this port.
 - **A second controller probably does not work yet**, so expect to fight the computer only.
-- In widescreen, a black wedge can show at the edge of the floor in Tekken Ball.
+- In widescreen, Tekken Ball can show a black wedge at the edge of the floor and a straight line in the trees at the left.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
