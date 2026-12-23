@@ -2,6 +2,6 @@
   "psxport": {
     "git": "https://github.com/SomeoneIsWorking/psxport.git",
     "ref": "main",
-    "revision": "bed4ef468877de4c52f3f48e8406312e579b24ac"
+    "revision": "9a7f75328fcb836b68fd11138d44925e23a95503"
   }
 }

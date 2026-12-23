@@ -24,8 +24,8 @@ CC=clang CXX=clang++ uv run --frozen python external/psxport/tools/port/consumer
 
 There are no unit tests: a change is checked in the running game.
 
-On Linux, `uv run --frozen cpp-build build --build build/cpp` builds from `build.toml` instead. A new source file goes in
-both `build.toml` and `CMakeLists.txt`, which every other host and CI use.
+On Linux, `uv run --frozen cpp-build build --build build/cpp` builds from `build.toml` instead. Every other host and CI use
+CMake. Both read the sources from `game/sources.txt`.
 
 ## Where things are
 

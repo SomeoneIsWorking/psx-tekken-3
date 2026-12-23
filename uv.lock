@@ -5,7 +5,7 @@ requires-python = ">=3.11"
 [[package]]
 name = "cpp-build"
 version = "0.1.0"
-source = { git = "https://github.com/SomeoneIsWorking/re-harness.git?subdirectory=tools#b9a84c1493a3d9901f2384eb2d91c64eb2063709" }
+source = { git = "https://github.com/SomeoneIsWorking/re-harness.git?subdirectory=tools#4d5a3f3701b883e8381725e392607c7169d185d9" }
 
 [[package]]
 name = "pillow"

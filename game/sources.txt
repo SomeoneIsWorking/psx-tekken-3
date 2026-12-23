@@ -1,0 +1,18 @@
+# The title's sources, one path a line: read by CMakeLists.txt and build.toml. A new source goes here only.
+game/cd/sector_ready_order.cpp
+game/execution/finite_guest_call.cpp
+game/fieldclock/field_clock.cpp
+game/debug/debug_menu.cpp
+game/frame/fight_warp.cpp
+game/frame/screen_skip.cpp
+game/frame/finite_frame.cpp
+game/frame/frame_driver.cpp
+game/movie/title_movie.cpp
+game/render/gpu_queue_timeout.cpp
+game/runtime/runtime.cpp
+game/runtime/session.cpp
+game/widescreen/ground_grid.cpp
+game/widescreen/margin_picture.cpp
+game/widescreen/stage_backdrop.cpp
+game/widescreen/stage_tile_wedge.cpp
+game/widescreen/widescreen.cpp

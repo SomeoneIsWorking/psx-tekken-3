@@ -28,25 +28,8 @@ string(JSON TEKKEN3_EXECUTABLE_STACK_OFFSET GET "${TEKKEN3_EXECUTABLE_MANIFEST}"
 configure_file(game/product/executable_identity.h.in title_metadata/executable_identity.h @ONLY)
 
 # The title's owners; the product links them.
-add_library(
-  tekken3_game STATIC
-  game/cd/sector_ready_order.cpp
-  game/execution/finite_guest_call.cpp
-  game/fieldclock/field_clock.cpp
-  game/debug/debug_menu.cpp
-  game/frame/fight_warp.cpp
-  game/frame/screen_skip.cpp
-  game/frame/finite_frame.cpp
-  game/frame/frame_driver.cpp
-  game/movie/title_movie.cpp
-  game/render/gpu_queue_timeout.cpp
-  game/runtime/runtime.cpp
-  game/runtime/session.cpp
-  game/widescreen/ground_grid.cpp
-  game/widescreen/margin_picture.cpp
-  game/widescreen/stage_backdrop.cpp
-  game/widescreen/stage_tile_wedge.cpp
-  game/widescreen/widescreen.cpp)
+psxport_read_sources(TEKKEN3_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}" game/sources.txt)
+add_library(tekken3_game STATIC ${TEKKEN3_SOURCES})
 target_include_directories(tekken3_game PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/game")
 target_compile_features(tekken3_game PUBLIC cxx_std_20)
 target_link_libraries(tekken3_game PUBLIC psxport)
