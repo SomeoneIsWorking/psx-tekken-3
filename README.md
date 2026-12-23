@@ -12,6 +12,7 @@ Play *Tekken 3* on your PC, from your own PlayStation disc. It runs at 60 fps, a
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Saves by itself.** Records, unlocked characters and options are saved without asking. Nothing mentions a memory card.
 - **No waiting for the disc.** The game's own loading waits are cut short.
+- **Updates itself.** The menu says when a newer version is out, and installs it when you ask. On Windows and Linux.
 
 ## What you need
 

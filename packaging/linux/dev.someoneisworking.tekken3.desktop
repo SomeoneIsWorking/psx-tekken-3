@@ -9,3 +9,4 @@ Terminal=false
 Categories=Game;ActionGame;
 Keywords=Tekken;Fighting;PlayStation;Port;
 StartupNotify=true
+X-Psxport-Updates=true
