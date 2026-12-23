@@ -16,11 +16,12 @@ Play *Tekken 3* on your PC, from your own PlayStation disc. It runs at 60 fps, a
 
 A disc image of the game. No game files come with the download.
 
-| Game | Version | Disc |
-|---|---|---|
-| Tekken 3 | USA | `SLUS_004.02` |
+| Game | Version | Disc | CRC32 |
+|---|---|---|---|
+| Tekken 3 | USA | `SLUS_004.02` | `8131AF42` |
 
-Other regions and revisions are refused. Both `.chd` and `.bin`/`.cue` images work.
+Other regions and revisions are refused. The image can be a `.chd` or a `.bin`/`.cue`. The CRC32 is that of the disc's
+raw data track, the `.bin` file; a `.chd` file has a different one.
 
 ## Play
 
