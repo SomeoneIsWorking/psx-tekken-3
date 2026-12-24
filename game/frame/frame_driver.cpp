@@ -8,6 +8,7 @@
 #include "native_dispatch.h"
 #include "runtime/controls.h"
 #include "runtime/session.h"
+#include "save/progress_save.h"
 
 #include <lucent/log.h>
 
@@ -218,7 +219,8 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
     if (stepState_.stage == Stage::Running) {
       warp_.apply(machine_);
       skip_.apply(machine_);
-      savePage_.apply(core);
+      session(core).gameOptions.follow(core);
+      session(core).optionsMenu.apply(core);
       ballGauges_.follow(core);
       keepRetailLimbs(core);
     }

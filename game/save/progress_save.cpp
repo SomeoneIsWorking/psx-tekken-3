@@ -10,6 +10,7 @@
 #include <lucent/log.h>
 
 #include <algorithm>
+#include <string_view>
 
 namespace tekken3::save {
 namespace {
@@ -18,9 +19,8 @@ constexpr const char *kFileName = "BASLUS-00402TEKKEN-3";
 constexpr std::uint32_t kDevicePath = 0x800219CCu; // "bu00:"
 constexpr std::uint32_t kDevicePathBytes = 5u;
 
-// (path, header, header bytes, data, data bytes, mode) -> Result; mode 1 creates a missing file.
+// (path, header, header bytes, data, data bytes, mode) -> 0 when done; mode 1 creates a missing file.
 constexpr std::uint32_t kBuildAndWrite = 0x8004BEC0u;
-constexpr std::uint32_t kReadAndCheck = 0x8004C240u;
 constexpr std::uint32_t kWriteCreating = 1u;
 constexpr std::uint32_t kHalfBytes = 0x200u;
 constexpr std::uint32_t kFileBytes = 2u * kHalfBytes;
@@ -39,6 +39,9 @@ constexpr std::uint32_t kBootLoadDone = 0x80097F3Du; // mode 2 phase 7 sets it a
 constexpr std::uint32_t kChanged = 0x800ADF60u;      // FUN_8004C390, after a fight's records or an unlock
 constexpr std::uint32_t kErrorFields = 0x800ADF61u;  // FUN_8004C470 shows its message this long
 constexpr std::uint8_t kErrorShown = 0x78u;
+constexpr std::uint32_t kErrorText = 0x800219DCu;
+constexpr std::string_view kRetailErrorText = "%c%f%H%VAUTO SAVE ERROR!";
+constexpr std::string_view kErrorWords = "%c%f%H%VCOULD NOT SAVE!"; // no longer than retail's
 
 // What the file holds of guest RAM, the play time as zero.
 std::vector<std::uint8_t> savedAreas(Core &core) {
@@ -56,10 +59,10 @@ std::vector<std::uint8_t> savedAreas(Core &core) {
 
 } // namespace
 
-ProgressSave::Result ProgressSave::write(Core &core, bool automatic) {
+bool ProgressSave::write(Core &core) {
   if (!core.game->memcard.present()) {
     lucent::error("tekken3-save", "the save file cannot be opened; nothing was saved");
-    return Result::Failed;
+    return false;
   }
   // The caller's frame FUN_8004C138 has: the path, the two halves of the file, and the arguments' save area.
   const std::uint32_t stack = core.r[29];
@@ -77,30 +80,17 @@ ProgressSave::Result ProgressSave::write(Core &core, bool automatic) {
   core.mem_w8(at, 0u);
   core.mem_w32(core.r[29] + 0x10u, kHalfBytes);
   core.mem_w32(core.r[29] + 0x14u, kWriteCreating);
-  const auto result = static_cast<Result>(
-      psx::cpu::callGuestNowResult(core, "tekken3 save", kBuildAndWrite, path, header, kHalfBytes, data));
+  const std::uint32_t result =
+      psx::cpu::callGuestNowResult(core, "tekken3 save", kBuildAndWrite, path, header, kHalfBytes, data);
   core.r[29] = stack;
-  if (result != Result::Done) {
-    lucent::error("tekken3-save", "FUN_8004BEC0 answered {}; nothing was saved", static_cast<unsigned>(result));
-    return result;
+  if (result != 0u) {
+    lucent::error("tekken3-save", "FUN_8004BEC0 answered {}; nothing was saved", result);
+    return false;
   }
   kept_ = savedAreas(core);
-  core.game->cardAutosave.kept(kFileName, kFileBytes, automatic);
-  lucent::info("tekken3-save", "progress saved{}", automatic ? " by itself" : "");
-  return Result::Done;
-}
-
-ProgressSave::Result ProgressSave::load(Core &core) {
-  // Without the file the retail read asks the card for its state and waits on its events.
-  if (core.game->memcard.dirFind(kFileName) < 0) {
-    return Result::NoFile;
-  }
-  const auto result = static_cast<Result>(psx::cpu::callGuestNowResult(core, "tekken3 load", kReadAndCheck));
-  if (result == Result::Done) {
-    kept_ = savedAreas(core);
-    core.mem_w8(kChanged, 0u);
-  }
-  return result;
+  core.game->cardAutosave.kept(kFileName, kFileBytes, true);
+  lucent::info("tekken3-save", "progress saved by itself");
+  return true;
 }
 
 // Retail saves here only with AUTO SAVE turned on, into a file that already exists, and never for a changed option.
@@ -116,7 +106,7 @@ void ProgressSave::autosave(Core &core) {
     kept_ = now;
   }
   if (changed || now != kept_) {
-    core.mem_w8(kErrorFields, write(core, true) == Result::Done ? 0u : kErrorShown);
+    core.mem_w8(kErrorFields, write(core) ? 0u : kErrorShown);
   }
 }
 
@@ -128,6 +118,21 @@ void ProgressSave::autosaveOverride(Core *core) {
 
 void ProgressSave::installOverrides(Core &core) {
   psx::cpu::installNativeOverride(core, kAutosave, "Tekken3::autosave", autosaveOverride);
+}
+
+void rewordAutosaveError(Core &core) {
+  std::uint32_t at = kErrorText;
+  for (const char letter : kRetailErrorText) {
+    if (core.mem_r8(at++) != static_cast<std::uint8_t>(letter)) {
+      lucent::error("tekken3-save", "0x{:08X} does not hold '{}'; left as it is", kErrorText, kRetailErrorText);
+      return;
+    }
+  }
+  at = kErrorText;
+  for (const char letter : kErrorWords) {
+    core.mem_w8(at++, static_cast<std::uint8_t>(letter));
+  }
+  core.mem_w8(at, 0u);
 }
 
 } // namespace tekken3::save

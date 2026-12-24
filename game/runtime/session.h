@@ -3,6 +3,8 @@
 #include "game_runtime.h"
 #include "guest_widescreen_projection.h"
 #include "save/progress_save.h"
+#include "ui/game_options.h"
+#include "ui/options_menu.h"
 #include "widescreen/margin_picture.h"
 
 class Core;
@@ -18,6 +20,8 @@ public:
   psx::present::GuestProjectionPlan projectionPlan;
   widescreen::MarginPicture marginPicture;
   save::ProgressSave progressSave;
+  ui::GameOptions gameOptions;
+  ui::OptionsMenu optionsMenu;
 };
 
 // The session of the Game `core` belongs to; aborts when it has none.

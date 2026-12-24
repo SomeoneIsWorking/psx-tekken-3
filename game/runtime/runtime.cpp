@@ -10,6 +10,12 @@
 #include "runtime/controls.h"
 #include "runtime/session.h"
 #include "save/progress_save.h"
+#include "tekken3_menu_skin.h"
+#include "ui/game_options.h"
+#include "ui/options_menu.h"
+#include "ui/pause_menu.h"
+
+#include <string_view>
 
 namespace tekken3 {
 namespace {
@@ -36,6 +42,8 @@ void Runtime::registerOverrides(Game &game) {
   movie::installOverrides(game.core);
   render::installOverrides(game.core);
   save::ProgressSave::installOverrides(game.core);
+  ui::OptionsMenu::installOverrides(game.core);
+  ui::PauseMenu::installOverrides(game.core);
   projection_.install(game.core);
 }
 
@@ -57,6 +65,19 @@ psx::input::KeyLayout Runtime::keyLayout() const {
 
 psx::input::TouchLayout Runtime::touchLayout() const {
   return tekken3::touchLayout();
+}
+
+const psx::ui::MenuSkin *Runtime::menuSkin() const {
+  return &tekken3_menu::skin;
+}
+
+std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
+  return ui::gameOptionSettings();
+}
+
+bool Runtime::offersTitleSettingValue(Core &core, const psx::game::TitleIntSetting &setting, long value) const {
+  return value == setting.range.min || std::string_view(setting.id) != ui::recordsRow().id ||
+         ui::OptionsMenu::offersRecords(core);
 }
 
 const psx::present::GuestWidescreenProjection *Runtime::guestWidescreenProjection() const {

@@ -5,7 +5,6 @@
 #include "frame/screen_skip.h"
 #include "game_runtime.h"
 #include "resumable_guest_call.h"
-#include "save/save_page.h"
 #include "widescreen/ball_gauges.h"
 
 #include <array>
@@ -90,7 +89,6 @@ private:
   StepState stepState_;
   FightWarp warp_;
   ScreenSkip skip_;
-  save::SavePage savePage_;
   widescreen::BallGauges ballGauges_;
   bool bootStarted_ = false;
   bool bootComplete_ = false;

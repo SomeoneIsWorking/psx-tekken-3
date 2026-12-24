@@ -51,7 +51,9 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | `widescreen::StageBackdrop` | `game/widescreen/stage_backdrop.*` | `StageDraw` (`FUN_8006D7CC`): the overlay backdrops mark their buffer as world; at 16:9 the columns retail never reaches, as host packets in their buckets: game type 8's (`FUN_800B4914`) beyond its seven 64x64 columns, Tekken Ball's (`FUN_800B5A48`) beyond its fifteen 32x32 columns plus its sky TILE's margins |
 | `widescreen::BallGauges` | `game/widescreen/ball_gauges.*` | Tekken Ball's two charge gauges (overlay `FUN_800B49A8`) at the wide picture's bottom corners; installed only while that overlay is resident. Every other fight display is one block around the timer and stays |
 | `save::ProgressSave` | `game/save/progress_save.*` | The one save file through retail's `FUN_8004BEC0` and `FUN_8004C240`; replaces the autosave `FUN_8004C3B8`: always on, creates the file, saves changed options too, keeps the copies of psxport's `CardAutosave` |
-| `save::SavePage` | `game/save/save_page.*` | The option screen's card page (mode 5 page 3): SAVE and LOAD act at once, no AUTO SAVE row, words about saves |
+| `ui::OptionsMenu` | `game/ui/options_menu.*`, `assets/menu/` | OPTION MODE opens the port's menu in the game's look; its Records row shows overlay 05's page |
+| `ui::PauseMenu` | `game/ui/pause_menu.*` | A fight's pause menu, with an OPTIONS row that opens the port's menu |
+| `ui::GameOptions` | `game/ui/game_options.*` | The game's own options, kept in the settings file and given to the game |
 | `widescreen::StageTileWedge` | `game/widescreen/stage_tile_wedge.*` | `FUN_8006D95C`'s 6x6 stage-tile selection for a wedge widened in the tangent domain |
 | `field::kEntry`, `kCounter`, `readCounter` | `game/fieldclock/field_clock.*` | libetc VSync and the field count a negative mode returns |
 | tools | `bootstrap.py`, `tools/` | The `external/psxport` fetch (`bootstrap.py`) and launcher where `cpp-build` does not run, RE probes |
@@ -89,7 +91,8 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | The title movie | `game/movie/` |
 | GPU queue deadline | `game/render/` |
 | Projection, clipping, stage-tile visibility, a display at a side | `game/widescreen/` |
-| The save file, autosave and the save page | `game/save/` |
+| The save file and autosave | `game/save/` |
+| The options menu and the game's options | `game/ui/`, `assets/menu/` |
 | Guest field clock facts | `game/fieldclock/` |
 | Instruction semantics, machine sync, invalidation, input, presentation | `external/psxport` |
 | An executable fact | `titles/tekken3/executable.json` |

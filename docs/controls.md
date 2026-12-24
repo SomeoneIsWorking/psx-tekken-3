@@ -59,9 +59,9 @@ finger presses one button, so a pair takes two fingers; the left throw, the pair
 
 ## The game's own button setup
 
-OPTIONS has KEY CONFIG, which puts any limb or pair on any button. The port's Controls page replaces it, because after a swap there "Left Punch" would
-kick. The port keeps the game's setup at its defaults for both players (`keepRetailLimbs`), so a change made in KEY CONFIG goes back at once; use Controls
-instead. The screen itself is still in OPTIONS.
+The original's OPTION MODE has KEY CONFIG, which puts any limb or pair on any button. The port's Controls page replaces it, because after a
+swap there "Left Punch" would kick, and OPTION MODE opens the port's menu (plan 0042). A save can still hold such a swap, so the port keeps
+the game's setup at its defaults for both players (`keepRetailLimbs`).
 
 ## Two players
 

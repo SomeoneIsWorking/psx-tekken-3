@@ -7,6 +7,7 @@
 #include "widescreen/widescreen.h"
 
 #include <memory>
+#include <span>
 
 class Core;
 class Game;
@@ -27,6 +28,9 @@ public:
   void deliverPad(Core &core, const psx::input::PadDelivery &delivery) override;
   psx::input::KeyLayout keyLayout() const override;
   psx::input::TouchLayout touchLayout() const override;
+  const psx::ui::MenuSkin *menuSkin() const override;
+  std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
+  bool offersTitleSettingValue(Core &core, const psx::game::TitleIntSetting &setting, long value) const override;
 
   const psx::present::GuestWidescreenProjection *guestWidescreenProjection() const override;
 

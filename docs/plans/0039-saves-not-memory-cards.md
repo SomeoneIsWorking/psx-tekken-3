@@ -35,9 +35,11 @@ saves changed options too. The newest save and three backups are kept as host fi
 
 Does not apply: there is no game in progress to go back to. The one save is loaded at every start.
 
+The option page of this table is gone since plan 0042: OPTION MODE opens the port's menu, whose backups can be loaded.
+
 ## Owners
 
-`game/save/progress_save.*` writes, reads and autosaves; `game/save/save_page.*` is the option page and its words.
+`game/save/progress_save.*` writes, reads and autosaves.
 
 ## Shown (2026-12-24, hidden runs at 16:9, pictures looked at)
 

@@ -33,6 +33,7 @@ add_library(tekken3_game STATIC ${TEKKEN3_SOURCES})
 target_include_directories(tekken3_game PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/game")
 target_compile_features(tekken3_game PUBLIC cxx_std_20)
 target_link_libraries(tekken3_game PUBLIC psxport)
+psxport_add_menu_skin(tekken3_game NAME tekken3 DIR assets/menu)
 
 psxport_add_product(
   tekken3_port

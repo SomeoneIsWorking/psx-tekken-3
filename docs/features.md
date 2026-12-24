@@ -53,3 +53,13 @@ Title hops only. Each row is where Tekken 3 joins a psxport feature hop (`psxpor
 |---|---|---|
 | 1 | psxport F-DEBUG.1 | `game/debug/debug_menu.cpp:tekken3::DebugMenu` — `warp <game>/character <p1>/vs character <p2>` (catalogue; games ARCADE MODE, VS MODE, TEKKEN BALL MODE, named from the menu's own table) |
 | 2 | psxport F-DEBUG.1 | `game/frame/fight_warp.cpp:FightWarp::apply` — the menu's game start (`0x800DA910`) with the chosen type, then the select's own exit (mode 10 phase 3, or mode 9 phase 2) |
+
+## T3-MENU (title only)
+
+| hop | owner |
+|---|---|
+| 1 | `game/ui/options_menu.cpp:OptionsMenu::modeTransition` — `ModeTransition(5)` from the main menu opens the port's menu |
+| 2 | `game/ui/options_menu.cpp:OptionsMenu::apply` — the Records row, and the attract loop held off behind the menu |
+| 3 | `game/ui/game_options.cpp:GameOptions::follow` — the settings into the game's option bytes, an old save taken over once |
+| 4 | `game/ui/pause_menu.cpp:PauseMenu::drawOverride` — a fight's pause menu with an OPTIONS row |
+| 5 | `assets/menu/menu.rml`, `menu.rcss` — the pages and the look |
