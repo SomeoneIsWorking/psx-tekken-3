@@ -51,12 +51,14 @@ constexpr std::array kLayout{
 };
 
 // The limbs stand as they do on the fighter: punches above, kicks below, left on the left. The stick moves.
+// All of them stand in the margin beside the 4:3 picture of a 20:9 phone, 2.5 units wide, where no gauge is.
 constexpr std::array kTouch{
-    TouchButton{"left_punch", "attack", kLeftPunch, TouchCorner::BottomRight, 2.55F, 2.45F, 1.35F},
-    TouchButton{"right_punch", "attack", kRightPunch, TouchCorner::BottomRight, 0.95F, 2.45F, 1.35F},
-    TouchButton{"left_kick", "crouch", kLeftKick, TouchCorner::BottomRight, 2.55F, 0.9F, 1.35F},
-    TouchButton{"right_kick", "crouch", kRightKick, TouchCorner::BottomRight, 0.95F, 0.9F, 1.35F},
-    TouchButton{"left_throw", "use", kLeftPunch | kLeftKick, TouchCorner::BottomRight, 4.0F, 1.7F, 1.0F},
+    TouchButton{"left_punch", "punch", kLeftPunch, TouchCorner::BottomRight, 1.85F, 1.9F, 1.2F},
+    TouchButton{"right_punch", "punch", kRightPunch, TouchCorner::BottomRight, 0.62F, 1.9F, 1.2F},
+    TouchButton{"left_kick", "kick", kLeftKick, TouchCorner::BottomRight, 1.85F, 0.66F, 1.2F},
+    TouchButton{"right_kick", "kick", kRightKick, TouchCorner::BottomRight, 0.62F, 0.66F, 1.2F},
+    TouchButton{
+        "left_throw", "use", kLeftPunch | kLeftKick, TouchCorner::BottomRight, 1.85F, 3.0F, 0.95F, false, false, true},
     TouchButton{"pause", "pause", kButtonStart, TouchCorner::TopRight, 0.4F, 0.4F, 0.8F},
     TouchButton{"back", "back", kButtonSelect, TouchCorner::TopRight, 1.6F, 0.4F, 0.8F},
 };
@@ -66,6 +68,11 @@ constexpr std::array kTouch{
 constexpr std::uint32_t kConfigCodes = 0x80097F28u;
 constexpr std::uint32_t kLimbMasks = 0x80097EB0u;
 constexpr std::uint32_t kPlayers = 2;
+// g_Mode, where 8 is Mode8_Fight, and g_GameType, where 5 is practice.
+constexpr std::uint32_t kMode = 0x800AE204u;
+constexpr std::uint16_t kFightMode = 8u;
+constexpr std::uint32_t kGameType = 0x800AFA88u;
+constexpr std::uint32_t kPracticeType = 5u;
 constexpr std::array<std::uint8_t, 8> kRetailCodes{0x0Cu, 0x0Cu, 0x0Cu, 0x0Cu, 0x01u, 0x03u, 0x02u, 0x00u};
 
 } // namespace
@@ -76,6 +83,14 @@ KeyLayout keyLayout() {
 
 TouchLayout touchLayout() {
   return {.buttons = kTouch};
+}
+
+std::uint32_t touchButtonsShown(Core &core) {
+  constexpr std::uint32_t kAll = (1u << kTouch.size()) - 1u;
+  constexpr std::uint32_t kBack = 1u << (kTouch.size() - 1u);
+  // Select does nothing in a fight, and on a 16:9 screen its button would stand on the second fighter's name.
+  const bool fights = core.mem_r16(kMode) == kFightMode && core.mem_r32(kGameType) != kPracticeType;
+  return fights ? kAll & ~kBack : kAll;
 }
 
 void keepRetailLimbs(Core &core) {

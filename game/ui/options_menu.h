@@ -17,6 +17,10 @@ public:
 
   // The title menu waits for a choice, so the records can be shown.
   static bool offersRecords(Core &core);
+  // The records page has been asked for and is not left yet.
+  [[nodiscard]] bool showsRecords() const {
+    return records_ != Records::Idle;
+  }
 
   static void installOverrides(Core &core);
 

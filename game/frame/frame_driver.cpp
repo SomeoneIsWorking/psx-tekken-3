@@ -9,6 +9,7 @@
 #include "runtime/controls.h"
 #include "runtime/session.h"
 #include "save/progress_save.h"
+#include "ui/prompt_icons.h"
 
 #include <lucent/log.h>
 
@@ -223,6 +224,7 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
       session(core).optionsMenu.apply(core);
       ballGauges_.follow(core);
       keepRetailLimbs(core);
+      ui::namePromptWords(core);
     }
   }
   game_.perf.markPre();

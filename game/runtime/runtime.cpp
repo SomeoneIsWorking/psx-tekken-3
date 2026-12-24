@@ -14,6 +14,7 @@
 #include "ui/game_options.h"
 #include "ui/options_menu.h"
 #include "ui/pause_menu.h"
+#include "ui/prompt_icons.h"
 
 #include <string_view>
 
@@ -44,15 +45,20 @@ void Runtime::registerOverrides(Game &game) {
   save::ProgressSave::installOverrides(game.core);
   ui::OptionsMenu::installOverrides(game.core);
   ui::PauseMenu::installOverrides(game.core);
+  ui::PromptIcons::installOverrides(game.core);
   projection_.install(game.core);
 }
 
-std::unique_ptr<psx::game::TitleSessionState> Runtime::createSession(Game &) {
-  return std::make_unique<Session>();
+std::unique_ptr<psx::game::TitleSessionState> Runtime::createSession(Game &game) {
+  return std::make_unique<Session>(game.core);
 }
 
 std::unique_ptr<psx::game::FrameDriver> Runtime::createFrameDriver(Game &game) {
   return std::make_unique<frame::FrameDriver>(game);
+}
+
+bool Runtime::quickSaveReady(Core &core) const {
+  return core.game->frameDriverAs<frame::FrameDriver>().atRest() && !session(core).optionsMenu.showsRecords();
 }
 
 void Runtime::deliverPad(Core &core, const psx::input::PadDelivery &delivery) {
@@ -65,6 +71,18 @@ psx::input::KeyLayout Runtime::keyLayout() const {
 
 psx::input::TouchLayout Runtime::touchLayout() const {
   return tekken3::touchLayout();
+}
+
+std::uint32_t Runtime::touchButtonsShown(Core &core) const {
+  return tekken3::touchButtonsShown(core);
+}
+
+std::span<const psx::present::OutlineFont> Runtime::outlineFonts(Core &) const {
+  return ui::PromptIcons::fonts();
+}
+
+const psx::present::OutlineGlyphs *Runtime::outlineGlyphs(Core &core) const {
+  return &session(core).promptIcons;
 }
 
 const psx::ui::MenuSkin *Runtime::menuSkin() const {

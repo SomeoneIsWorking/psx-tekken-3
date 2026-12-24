@@ -35,6 +35,7 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | `tekken3::Runtime` | `game/runtime/runtime.*` | The `GameRuntime`: `StockVSync` at `0x800859A8` answering from `0x8009AC68`, `StockPadBuffers`, the frame/CD/GPU/projection natives, `startProgram` into the boot prefix, Record without interpolation, the `warp` command |
 | `tekken3::Session`, `session(core)` | `game/runtime/session.*` | The per-Core projection plan the widescreen overrides latch and read |
 | `frame::Machine`, `FiniteFrame` | `game/frame/finite_frame.*` | The guest main-loop bodies replaced natively: boot prefix `0x80028BA0`, the two retail initializers as spanning calls, frame barrier `0x800296C4`, display init `0x800B0954` without its VSync wait, and the field step |
+| `ui::PromptIcons` | `game/ui/prompt_icons.*` | The command lists' limb pictures, the records page's buttons and the words that name a button, as the set keys |
 | `keyLayout`, `touchLayout`, `keepRetailLimbs` | `game/runtime/controls.*` | The actions on keyboard, controller and touch screen (reasons: `docs/controls.md`); the game's KEY CONFIG kept at its defaults |
 | `frame::FrameDriver`, `CoreMachine` | `game/frame/frame_driver.*` | One display field: logic frame, an armed warp at a boundary with no guest call in flight, then `FiniteFrame::step`; holds the `ResumableGuestCall` a mode body spans fields with |
 | `tekken3::DebugMenu` | `game/debug/debug_menu.*` | The title debug menu (psxport `TitleDebugMenu`): the warp catalogue (game, p1, p2) |

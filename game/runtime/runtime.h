@@ -28,10 +28,17 @@ public:
   void deliverPad(Core &core, const psx::input::PadDelivery &delivery) override;
   psx::input::KeyLayout keyLayout() const override;
   psx::input::TouchLayout touchLayout() const override;
+  std::uint32_t touchButtonsShown(Core &core) const override;
+  std::span<const psx::present::OutlineFont> outlineFonts(Core &core) const override;
+  const psx::present::OutlineGlyphs *outlineGlyphs(Core &core) const override;
   const psx::ui::MenuSkin *menuSkin() const override;
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
   bool offersTitleSettingValue(Core &core, const psx::game::TitleIntSetting &setting, long value) const override;
 
+  bool quickSaves() const override {
+    return true;
+  }
+  bool quickSaveReady(Core &core) const override;
   const psx::present::GuestWidescreenProjection *guestWidescreenProjection() const override;
 
   const psx::game::TitleDebugMenu &debugMenu() const override {

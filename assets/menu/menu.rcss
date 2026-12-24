@@ -146,7 +146,7 @@ select-button:focus value {
 
 /* A page of plain choices. */
 pane.list select-button {
-	height: 6.9vh;
+	height: 6.6vh;
 	margin: 0 26vh;
 	font-size: 3.6vh;
 	font-effect: outline(2px #000000);

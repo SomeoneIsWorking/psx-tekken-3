@@ -16,6 +16,7 @@ game/save/progress_save.cpp
 game/ui/game_options.cpp
 game/ui/options_menu.cpp
 game/ui/pause_menu.cpp
+game/ui/prompt_icons.cpp
 game/widescreen/ball_gauges.cpp
 game/widescreen/ground_grid.cpp
 game/widescreen/margin_picture.cpp

@@ -42,6 +42,8 @@ The camera moves by itself. Menus use the directions, Start or any limb to choos
 | Throw (right limbs) | ;, keypad 2 | |
 | Pause, Confirm | Enter, P | |
 | Back | Backspace, Tab | |
+| Speed Up | the key left of 1 | held, or on and off if the options say so; Tab, which other games have for it, is Back here |
+| Quick Save, Quick Load | F5, F9 | apart from the game's own saves; also on the menu's Saves page |
 
 The right hand rests on J K with U I above, one finger for each side. A pair can also be pressed as its two keys; the single keys for pairs are there because
 many keyboards and hands miss the same moment. The keypad is for a hand on the arrows.
@@ -55,7 +57,11 @@ kicks. Menu pauses and confirms, View goes back.
 ## Touch screen
 
 A stick stands where the left thumb lands. Under the right thumb, four large buttons stand as the limbs do: punches above, kicks below. A
-finger presses one button, so a pair takes two fingers; the left throw, the pair needed most, has a button of its own to the left. Pause and Back are small, in the top right corner.
+finger presses one button, so a pair takes two fingers; the left throw, the pair needed most, can be added as a button of its own under Move
+Touch Buttons. Pause and Back are small, in the top right corner; Back is not there in a fight, where it does nothing.
+
+The controls stand in the margins beside the 4:3 picture of a wide phone, and the game's gauges stay at their 4:3 place while the controls
+show, so neither covers the other.
 
 ## The game's own button setup
 
@@ -69,4 +75,7 @@ The port answers for one controller port: fights are against the computer, and a
 
 ## The game's prompts
 
-The move lists in Practice show the limbs as the game draws them and do not follow the device.
+The command list shows the limbs of a move as four discs in the places of the PlayStation's buttons. It shows the keys or buttons that are
+set instead, one above the other where two are pressed together, for the device used last; the arrows stay. The records page's buttons, and START and
+SELECT where the game writes them for the first player, follow too. A PlayStation controller keeps the original pictures. On a touch
+screen the keyboard's keys show until psxport has pictures of the touch buttons.

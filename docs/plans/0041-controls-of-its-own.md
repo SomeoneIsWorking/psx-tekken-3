@@ -22,3 +22,10 @@ Hidden runs on the Ally at 2400x1080, the held limbs read from what the game han
 - A changed KEY CONFIG code was back at its default on the next look.
 
 Not seen: a whole fight, a phone, the other keys' moves on the screen.
+
+## Update, 2026-12-24: four touch buttons
+
+A fight on a touch screen has the stick and the four limbs, punches above kicks, left beside right; pairs are two fingers, or one finger
+between two buttons. Pause and Back stand in the top row, Back only
+outside a fight (`touchButtonsShown`). The left throw has no button of its own: it is left punch and left kick. Seen in
+a fight at 2400x1080: the life bars, names and clock are clear of the controls.

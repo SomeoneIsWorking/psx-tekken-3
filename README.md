@@ -11,6 +11,8 @@ Play *Tekken 3* on your PC, from your own PlayStation disc. It runs at 60 fps, a
   size and place.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Saves by itself.** Records, unlocked characters and options are saved without asking. Nothing mentions a memory card.
+- **Quick save and quick load** in play, with F5 and F9.
+- **Your own buttons on screen.** The game's button pictures show the key or controller button you have set.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 - **Updates itself.** The menu says when a newer version is out, and installs it when you ask. On Windows and Linux.
 
@@ -52,6 +54,8 @@ F11 switches full screen.
 | Both Punches, Both Kicks | O, L | Right bumper, right trigger |
 | Throws | H, ; | Left bumper, left trigger |
 | Pause, Confirm | Enter or P | Menu |
+| Speed the game up | The key left of 1, held | None until you set one |
+| Quick save, quick load | F5, F9 | None until you set one |
 | Back | Backspace or Tab | View |
 
 [docs/controls.md](docs/controls.md) says why they are where they are.

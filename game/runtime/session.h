@@ -5,6 +5,7 @@
 #include "save/progress_save.h"
 #include "ui/game_options.h"
 #include "ui/options_menu.h"
+#include "ui/prompt_icons.h"
 #include "widescreen/margin_picture.h"
 
 class Core;
@@ -14,7 +15,7 @@ namespace tekken3 {
 // What one Core of Tekken 3 owns outside guest RAM, created with its Game.
 class Session final : public psx::game::TitleSessionState {
 public:
-  Session() = default;
+  explicit Session(Core &core) : promptIcons(core) {}
 
   // The plan the guest's last view-dimension call latched; the clippers and the tile wedge read it.
   psx::present::GuestProjectionPlan projectionPlan;
@@ -22,6 +23,7 @@ public:
   save::ProgressSave progressSave;
   ui::GameOptions gameOptions;
   ui::OptionsMenu optionsMenu;
+  ui::PromptIcons promptIcons;
 };
 
 // The session of the Game `core` belongs to; aborts when it has none.

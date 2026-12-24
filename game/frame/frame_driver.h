@@ -75,6 +75,11 @@ public:
   // Dispatches the retail entry at core.pc until the native main asks for the host transfer.
   void runBootPrefix(Core &core);
   void stepFrame(Core &core, std::uint32_t frame) override;
+  // Whether everything the game is in the middle of lies in guest memory: past the boot, with no mode body cut short
+  // by a load or a movie.
+  [[nodiscard]] bool atRest() const {
+    return stepState_.stage == Stage::Running && !stepState_.callPending;
+  }
   // Arms a game/P1/P2 fight arrival; later field boundaries take it through the menu and character select.
   std::string armWarp(std::uint32_t game, std::uint32_t first, std::uint32_t second);
 
