@@ -58,7 +58,7 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.3.1, the current release:
+In v0.3.2, the current release:
 
 - **Testing so far is light.** Arcade, VS and Tekken Ball fights start and run; no mode has been played through to its
   ending in this port.
