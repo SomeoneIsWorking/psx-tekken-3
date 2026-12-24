@@ -24,4 +24,5 @@ Hidden runs on the Ally:
   fight after a restart, and on the title of a fresh start of the program;
 - Esc in play and over the pause menu: the fight stands still behind the menu.
 
-During the opening movie a load is refused with a notice. One run ended on a quick save on the title and did not do it again: issue 0041.
+During the opening movie a load is refused with a notice. One run ended on a quick save on the title: psxport's
+watchdog, since fixed (issue 0041).

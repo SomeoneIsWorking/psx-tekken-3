@@ -21,7 +21,7 @@ work in `docs/issues/`. RE knowledge lives in the decomp `external/tekken3-decom
 | S013 | The game saves by itself, names saves instead of memory cards, and keeps copies of its save | verified | plan 0039: a finished fight, an unlock or a changed option saves without asking and creates the file (`game/save/`); shown 2026-12-24 with no file, with one, after a restart and with no room left. Continue does not apply: there is no game in progress to keep |
 | S014 | Controls of its own on keyboard, controller and touch screen, each changeable, the four attacks by the limb's name | partial | `game/runtime/controls.cpp`, `docs/controls.md` (plan 0041): limbs and pairs reached the fight from keys, a trigger and a touch button on 2026-12-24; the game's KEY CONFIG stays at its defaults; the command lists, records page and title words show the set keys (plan 0043). Open: a second player, a phone, a whole fight |
 | S015 | One options menu in the game's own look, opened by OPTION MODE, by OPTIONS in the pause menu and by Esc, with the game's own options and records | verified | `game/ui/`, `assets/menu/` (plan 0042): seen 2026-12-24 from each place, values in the game's bytes; Tekken Ball's pause menu not seen |
-| S016 | The player can save and load at any moment (F5, F9, the Saves page) | partial | `Runtime::quickSaves`, `quickSaveReady` (plan 0044): seen on 2026-12-24 on the title, in a fight and from a fresh start. Open: the game ended once on a quick save (issue 0041) |
+| S016 | The player can save and load at any moment (F5, F9, the Saves page) | verified | `Runtime::quickSaves`, `quickSaveReady` (plan 0044): seen on 2026-12-24 on the title, in a fight, from another fight and from a fresh start |
 
 ## Current focus
 

@@ -41,9 +41,9 @@ raw data track, the `.bin` file; a `.chd` file has a different one.
 
    It needs a graphics card with Vulkan support.
 
-Play with a controller, the keyboard or a touch screen. OPTION MODE on the title and OPTIONS in
-the pause menu open the port's own menu, and so does Esc at any time. It holds the game's options and records, the picture settings, and every key and button, under Controls.
-F11 switches full screen.
+Play with a controller, the keyboard or a touch screen. OPTION MODE on the title and OPTIONS in the pause menu open
+the port's own menu, and so does Esc at any time. It holds the game's options and records, the picture settings and
+the saves. F11 switches full screen. Every key and button can be changed in that menu, under Controls.
 
 | Action | Keyboard | Controller |
 |---|---|---|
@@ -58,6 +58,9 @@ F11 switches full screen.
 | Quick save, quick load | F5, F9 | None until you set one |
 | Back | Backspace or Tab | View |
 
+On a touch screen: a stick on the left; the two punches above the two kicks on the right. The buttons come at the
+first touch, stand clear of the gauges on a wide phone, and can be moved and resized in the menu.
+
 [docs/controls.md](docs/controls.md) says why they are where they are.
 
 ## Screenshots
@@ -69,12 +72,13 @@ F11 switches full screen.
 
 ## Known problems
 
-In v0.3.2, the current release:
+In v0.4.0, the current release:
 
 - **Testing so far is light.** Arcade, VS and Tekken Ball fights start and run; no mode has been played through to its
   ending in this port.
 - **A second controller probably does not work yet**, so expect to fight the computer only.
 - In widescreen, Tekken Ball can show a black wedge at the edge of the floor and a straight line in the trees at the left.
+- The touch controls have been tried only on a PC, not on a real touch screen.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
