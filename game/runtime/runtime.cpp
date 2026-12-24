@@ -7,6 +7,7 @@
 #include "game.h"
 #include "movie/title_movie.h"
 #include "render/gpu_queue_timeout.h"
+#include "runtime/controls.h"
 #include "runtime/session.h"
 #include "save/progress_save.h"
 
@@ -48,6 +49,14 @@ std::unique_ptr<psx::game::FrameDriver> Runtime::createFrameDriver(Game &game) {
 
 void Runtime::deliverPad(Core &core, const psx::input::PadDelivery &delivery) {
   pad_.deliver(core, delivery);
+}
+
+psx::input::KeyLayout Runtime::keyLayout() const {
+  return tekken3::keyLayout();
+}
+
+psx::input::TouchLayout Runtime::touchLayout() const {
+  return tekken3::touchLayout();
 }
 
 const psx::present::GuestWidescreenProjection *Runtime::guestWidescreenProjection() const {

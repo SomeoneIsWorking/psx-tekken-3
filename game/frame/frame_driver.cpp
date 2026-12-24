@@ -6,6 +6,7 @@
 #include "execution_services.h"
 #include "game.h"
 #include "native_dispatch.h"
+#include "runtime/controls.h"
 #include "runtime/session.h"
 
 #include <lucent/log.h>
@@ -219,6 +220,7 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
       skip_.apply(machine_);
       savePage_.apply(core);
       ballGauges_.follow(core);
+      keepRetailLimbs(core);
     }
   }
   game_.perf.markPre();

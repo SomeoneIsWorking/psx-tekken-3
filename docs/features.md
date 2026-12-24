@@ -24,6 +24,7 @@ Title hops only. Each row is where Tekken 3 joins a psxport feature hop (`psxpor
 | hop | joins | owner |
 |---|---|---|
 | 1 | psxport F-INPUT.1 | `game/runtime/runtime.cpp:Runtime::deliverPad` — `StockPadBuffers` at `0x800A9132`/`0x800A915C` |
+| 2 | psxport F-INPUT.1 | `game/runtime/controls.cpp:tekken3::keyLayout`/`touchLayout` — the actions on keyboard, controller and touch screen; `keepRetailLimbs` — KEY CONFIG (`0x80097F28`, masks `0x80097EB0`) at its defaults each field |
 
 ## F-CD
 
