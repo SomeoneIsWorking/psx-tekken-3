@@ -12,6 +12,7 @@ Play *Tekken 3* on your PC, from your own PlayStation disc. It runs at 60 fps, a
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Saves by itself.** Records, unlocked characters and options are saved without asking. Nothing mentions a memory card.
 - **Quick save and quick load** in play, with F5 and F9.
+- **Two players.** Each has their own controller, or one takes the keyboard.
 - **Your own buttons on screen.** The game's button pictures show the key or controller button you have set.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 - **Updates itself.** The menu says when a newer version is out, and installs it when you ask. On Windows and Linux.
@@ -72,11 +73,11 @@ first touch, stand clear of the gauges on a wide phone, and can be moved and res
 
 ## Known problems
 
-In v0.4.0, the current release:
+In v0.5.0, the current release:
 
 - **Testing so far is light.** Arcade, VS and Tekken Ball fights start and run; no mode has been played through to its
   ending in this port.
-- **A second controller probably does not work yet**, so expect to fight the computer only.
+- **Playing with several controllers has been tried only with simulated ones**, not with real ones.
 - In widescreen, Tekken Ball can show a black wedge at the edge of the floor and a straight line in the trees at the left.
 - The touch controls have been tried only on a PC, not on a real touch screen.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
