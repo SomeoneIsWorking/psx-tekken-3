@@ -1,24 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
   <title id="title">Tekken 3 port icon</title>
-  <desc id="description">Two gloved fists meeting in a red impact burst.</desc>
+  <desc id="description">A steel fist seen head on, throwing sparks.</desc>
   <defs>
-    <linearGradient id="backdrop" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#3a0a0a"/>
-      <stop offset="1" stop-color="#0e0303"/>
-    </linearGradient>
-    <filter id="shadow" x="-25%" y="-25%" width="150%" height="150%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".42"/>
-    </filter>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#f02a10"/><stop offset="1" stop-color="#380204"/></linearGradient>
+    <radialGradient id="light" cx="0.5" cy="0.46" r="0.6"><stop offset="0" stop-color="#ffb02e" stop-opacity="0.82"/><stop offset="0.55" stop-color="#ffb02e" stop-opacity="0.25"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0.00"/></radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.63"/><stop offset="0.3" stop-color="#ffffff" stop-opacity="0.09"/><stop offset="0.7" stop-color="#000000" stop-opacity="0.06"/><stop offset="1" stop-color="#000000" stop-opacity="0.56"/></linearGradient>
+    <clipPath id="tile"><rect x="16" y="16" width="480" height="480" rx="112"/></clipPath>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity=".5"/></filter>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+    <linearGradient id="steel" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="#f4f7fc"/><stop offset="0.45" stop-color="#a3adbf"/><stop offset="1" stop-color="#4b5364"/></linearGradient><linearGradient id="steel2" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#c9d1de"/><stop offset="1" stop-color="#3d4453"/></linearGradient>
   </defs>
-
-  <rect x="20" y="20" width="472" height="472" rx="106" fill="url(#backdrop)"/>
-  <rect x="35" y="35" width="442" height="442" rx="91" fill="none" stroke="#ff6a3c" stroke-width="6" opacity=".75"/>
-
-  <g filter="url(#shadow)" stroke-linejoin="round">
-    <path d="M256 92l28 92 92-46-40 90 96 28-96 28 40 90-92-46-28 92-28-92-92 46 40-90-96-28 96-28-40-90 92 46Z" fill="#ff4a1c" stroke="#0e0303" stroke-width="10"/>
-    <rect x="96" y="210" width="130" height="92" rx="34" fill="#f2f2f2" stroke="#0e0303" stroke-width="12"/>
-    <rect x="286" y="210" width="130" height="92" rx="34" fill="#2b2b2b" stroke="#f2f2f2" stroke-width="10"/>
-    <path d="M130 230v52M162 230v52M194 230v52" stroke="#0e0303" stroke-width="6" opacity=".5"/>
-    <path d="M318 230v52M350 230v52M382 230v52" stroke="#f2f2f2" stroke-width="6" opacity=".5"/>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <path d="M653 310.7L413.6 325.7L519.5 460.6L360.7 396L412.3 630.2L279.7 430.3L215.8 589.5L192.3 419.6L15.3 581.5L122 366.7L-47.8 390.9L87.7 285.7L-141 213.3L98.4 198.3L-7.5 63.4L151.3 128L99.7 -106.2L232.3 93.7L296.2 -65.5L319.7 104.4L496.7 -57.5L390 157.3L559.8 133.1L424.3 238.3Z" fill="#ff8a12" opacity="0.75"/><path d="M504.6 235.9L404.2 285.5L484.4 363.7L372.6 356.4L402.9 464.3L309.8 402L282.1 510.6L232.5 410.2L154.3 490.4L161.6 378.6L53.7 408.9L116 315.8L7.4 288.1L107.8 238.5L27.6 160.3L139.4 167.6L109.1 59.7L202.2 122L229.9 13.4L279.5 113.8L357.7 33.6L350.4 145.4L458.3 115.1L396 208.2Z" fill="#ffe05a" opacity="0.8"/>
+    <rect width="512" height="512" fill="url(#light)"/>
+    <g filter="url(#shadow)"><path d="M150 372L164 512H352L366 372Z" fill="#7a0a0c" stroke="#14161c" stroke-width="12" stroke-linejoin="round"/><path d="M160 424H358M164 462H354" fill="none" stroke="#ffc23a" stroke-width="10"/><path d="M112 232C100 330 130 398 184 404H336C384 398 410 330 400 236Z" fill="url(#steel2)" stroke="#14161c" stroke-width="12" stroke-linejoin="round"/><rect x="118" y="158" width="72" height="142" rx="30" fill="url(#steel)" stroke="#14161c" stroke-width="10"/><path d="M136 184C142 174 162 174 170 182" fill="none" stroke="#fff" stroke-width="8" opacity="0.9" stroke-linecap="round"/><path d="M130 228H178" fill="none" stroke="#3a404e" stroke-width="6" opacity="0.7" stroke-linecap="round"/><rect x="188" y="142" width="72" height="150" rx="30" fill="url(#steel)" stroke="#14161c" stroke-width="10"/><path d="M206 168C212 158 232 158 240 166" fill="none" stroke="#fff" stroke-width="8" opacity="0.9" stroke-linecap="round"/><path d="M200 212H248" fill="none" stroke="#3a404e" stroke-width="6" opacity="0.7" stroke-linecap="round"/><rect x="258" y="146" width="72" height="148" rx="30" fill="url(#steel)" stroke="#14161c" stroke-width="10"/><path d="M276 172C282 162 302 162 310 170" fill="none" stroke="#fff" stroke-width="8" opacity="0.9" stroke-linecap="round"/><path d="M270 216H318" fill="none" stroke="#3a404e" stroke-width="6" opacity="0.7" stroke-linecap="round"/><rect x="326" y="164" width="72" height="134" rx="30" fill="url(#steel)" stroke="#14161c" stroke-width="10"/><path d="M344 190C350 180 370 180 378 188" fill="none" stroke="#fff" stroke-width="8" opacity="0.9" stroke-linecap="round"/><path d="M338 234H386" fill="none" stroke="#3a404e" stroke-width="6" opacity="0.7" stroke-linecap="round"/><path d="M106 300C104 268 132 256 160 262L268 282C300 288 304 336 268 342C226 350 176 348 148 344C120 340 108 324 106 300Z" fill="url(#steel)" stroke="#14161c" stroke-width="11" stroke-linejoin="round"/><path d="M206 272L200 338" fill="none" stroke="#3a404e" stroke-width="6" opacity="0.7" stroke-linecap="round"/><path d="M130 290C134 278 148 276 164 280" fill="none" stroke="#fff" stroke-width="8" opacity="0.9" stroke-linecap="round"/></g><path d="M66 226L92 190L78 176L112 128" fill="none" stroke="#fff3b0" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M446 216L420 186L436 170L404 126" fill="none" stroke="#fff3b0" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M430 356L456 330L448 316L478 296" fill="none" stroke="#fff3b0" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
   </g>
+  <rect x="20" y="20" width="472" height="472" rx="108" fill="none" stroke="url(#rim)" stroke-width="8"/>
 </svg>
