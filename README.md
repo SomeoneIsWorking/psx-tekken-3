@@ -73,12 +73,11 @@ first touch, stand clear of the gauges on a wide phone, and can be moved and res
 
 ## Known problems
 
-In v0.5.0, the current release:
+In v0.5.1, the current release:
 
 - **Testing so far is light.** Arcade, VS and Tekken Ball fights start and run; no mode has been played through to its
   ending in this port.
 - **Playing with several controllers has been tried only with simulated ones**, not with real ones.
-- In widescreen, Tekken Ball can show a black wedge at the edge of the floor and a straight line in the trees at the left.
 - The touch controls have been tried only on a PC, not on a real touch screen.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
