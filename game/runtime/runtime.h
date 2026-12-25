@@ -18,6 +18,10 @@ namespace tekken3 {
 // this executable's addresses, the finite frame driver, the widened projection and the debug menu.
 class Runtime final : public psx::game::GameRuntime {
 public:
+  // The game draws 224 lines, 10 below the television's first.
+  psx::present::VisibleLines visibleLines() const override {
+    return {.top = 10, .count = 224};
+  }
   Runtime();
 
   // Dispatches the retail entry until the frame driver's native main takes the loop.
