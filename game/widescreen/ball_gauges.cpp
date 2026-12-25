@@ -14,7 +14,6 @@ constexpr std::uint32_t kDrawGaugesEntry = 0x27BDFF80u; // its first instruction
 constexpr std::uint32_t kGameType = 0x800AFA88u;
 constexpr std::uint32_t kBallGameType = 7u;
 constexpr std::uint32_t kPacketPool = 0x800ADF64u;
-constexpr std::uint32_t kDescriptorTableRoot = 0x10u;
 constexpr int kScreenCentre = 184;
 
 } // namespace
@@ -41,7 +40,8 @@ void BallGauges::drawOverride(Core *core) {
   if (!session(*core).projectionPlan.widescreen()) {
     return;
   }
-  const std::uint32_t root = core->mem_r32(core->mem_r32(frame::FiniteFrame::kCurrentBuffer) + kDescriptorTableRoot);
+  const std::uint32_t root =
+      core->mem_r32(core->mem_r32(frame::FiniteFrame::kCurrentBuffer) + frame::FiniteFrame::kDescriptorTableRoot);
   const std::uint32_t end = core->mem_r32(kPacketPool);
   for (std::uint32_t packet = first; packet < end;) {
     const std::uint32_t next = packet + (core->mem_r8(packet + 3u) + 1u) * 4u;

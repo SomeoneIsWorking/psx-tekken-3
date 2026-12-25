@@ -39,17 +39,19 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | `keyLayout`, `touchLayout`, `keepRetailLimbs` | `game/runtime/controls.*` | The actions on keyboard, controller and touch screen (reasons: `docs/controls.md`); the game's KEY CONFIG kept at its defaults |
 | `frame::FrameDriver`, `CoreMachine` | `game/frame/frame_driver.*` | One display field: logic frame, an armed warp at a boundary with no guest call in flight, then `FiniteFrame::step`; holds the `ResumableGuestCall` a mode body spans fields with |
 | `tekken3::DebugMenu` | `game/debug/debug_menu.*` | The title debug menu (psxport `TitleDebugMenu`): the warp catalogue (game, p1, p2) |
-| `frame::FightWarp` | `game/frame/fight_warp.*` | The fight arrival: the title menu's game start (`0x800DA910` with arcade, VS or Tekken Ball, then `0x8007C30C(1)`), then the select's own exit with the choices written: mode 10 phase 3 (VS, Tekken Ball) or mode 9 phase 2 (arcade) |
+| `frame::FightWarp` | `game/frame/fight_warp.*` | The fight arrival: the title menu's game start (`0x800DA910` with any game type that fights, then `0x8007C30C(1)`), then the select's own exit with the choices written: mode 10 phase 3 (VS, Tekken Ball) or mode 9 phase 2 (arcade) |
 | `frame::ScreenSkip` | `game/frame/screen_skip.*` | Start on a held screen with no retail Start route, through its own terminal transition: the VS screen (mode 8 phase 4 to phase 5) |
 | `execution::FiniteGuestCall` | `game/execution/finite_guest_call.*` | A guest call that must return within a field, and the account of one that did not |
 | `tekken3::loader` facts | `game/cd/loader_lifecycle.h` | The decoded CD-read lifecycle: wait byte, chain record, callbacks |
 | `cd::installOverrides` | `game/cd/sector_ready_order.*` | Selects at-once libds streams (`CdController::stream_timing`) and keeps their order: class-2 completion before the first sector, ISR before the INT flush |
-| `movie::installOverrides` | `game/movie/title_movie.*` | Overlay 05 `MovieStep` phase 2 on psxport's `Fmv`, then retail's stop path and phase-5 result |
+| `movie::installOverrides` | `game/movie/title_movie.*` | `MovieStep` phase 2 of the title (overlay 05) and of the Theater and endings (overlay 08) on psxport's `Fmv`, then retail's stop path and phase-5 result |
+| `render::MainTable` | `game/render/main_table.*` | The main ordering table: a clear (`FUN_800817F8`) drops its host packets; the end of a frame (`FUN_80029A28`) reorders it and keeps the empty entries host packets hang on |
+| `render::FighterJoints` | `game/render/fighter_joints.*` | `FUN_80036CAC`, one body part: the vertices it averages between two parts get exact places (issue 0046) |
 | `render::installOverrides` | `game/render/gpu_queue_timeout.*` | The libgpu queue timeout (`0x8007E8F0`, `0x8007E924`) on the guest field word |
 | `widescreen::WidescreenProjection` | `game/widescreen/widescreen.*` | the guest keeps its retail view and `FUN_80080A40` only latches the plan; the stage and effect clippers cull at the canvas |
-| `widescreen::GroundGrid` | `game/widescreen/ground_grid.*` | `FUN_80048FF8`, the tiled ground, culling at the canvas columns; 4:3 runs the retail body |
+| `widescreen::GroundGrid` | `game/widescreen/ground_grid.*` | `FUN_80048FF8`, the tiled ground, culling at the canvas columns, and its copies one grid width to each side where they reach a margin; 4:3 runs the retail body |
 | `widescreen::MarginPicture` | `game/widescreen/margin_picture.*` | Whether the table the frame callback draws (`g_PriorBuffer`) holds picture in the margins: one answer per buffer, set by a body that ran the stage clipper or drew anything; 2D screens pillarbox, an empty table keeps its buffer's answer (issue 0035) |
-| `widescreen::StageBackdrop` | `game/widescreen/stage_backdrop.*` | `StageDraw` (`FUN_8006D7CC`): the overlay backdrops mark their buffer as world; at 16:9 the columns retail never reaches, as host packets in their buckets: game type 8's (`FUN_800B4914`) beyond its seven 64x64 columns, Tekken Ball's (`FUN_800B5A48`) beyond its fifteen 32x32 columns plus its sky TILE's margins |
+| `widescreen::StageBackdrop` | `game/widescreen/stage_backdrop.*` | `StageDraw` (`FUN_8006D7CC`): the overlay backdrops mark their buffer as world; at 16:9 the columns retail never reaches, as host packets in their buckets: game type 8's (`FUN_800B4914`) beyond its seven 64x64 columns, Tekken Ball's (`FUN_800B5A48`) beyond its fifteen 32x32 columns, mirrored past the panorama's ends, plus its sky TILE's margins |
 | `widescreen::BallGauges` | `game/widescreen/ball_gauges.*` | Tekken Ball's two charge gauges (overlay `FUN_800B49A8`) at the wide picture's bottom corners; installed only while that overlay is resident. Every other fight display is one block around the timer and stays |
 | `save::ProgressSave` | `game/save/progress_save.*` | The one save file through retail's `FUN_8004BEC0` and `FUN_8004C240`; replaces the autosave `FUN_8004C3B8`: always on, creates the file, saves changed options too, keeps the copies of psxport's `CardAutosave` |
 | `ui::OptionsMenu` | `game/ui/options_menu.*`, `assets/menu/` | OPTION MODE opens the port's menu in the game's look; its Records row shows overlay 05's page |
@@ -90,7 +92,7 @@ Frame loop: owned. `FrameDriver` runs the main loop body (`FiniteFrame::step`, r
 | A guest call that must return | `game/execution/` |
 | CD order or loader facts | `game/cd/` |
 | The title movie | `game/movie/` |
-| GPU queue deadline | `game/render/` |
+| GPU queue deadline, the main ordering table, a fighter's vertices | `game/render/` |
 | Projection, clipping, stage-tile visibility, a display at a side | `game/widescreen/` |
 | The save file and autosave | `game/save/` |
 | The options menu and the game's options | `game/ui/`, `assets/menu/` |

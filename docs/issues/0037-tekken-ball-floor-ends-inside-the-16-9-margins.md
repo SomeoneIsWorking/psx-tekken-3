@@ -4,9 +4,9 @@ title: Tekken Ball's floor ends inside the 16:9 margins
 symptom: at 16:9 in Tekken Ball a black wedge shows in a margin between the backdrop's bottom and the far edge of the sand floor on some camera angles
 state_items: S007
 tags: tekken3,widescreen,tekken-ball
-status: open
+status: resolved
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-25
 ---
 
 ## Observed
@@ -40,19 +40,9 @@ cells, so the discard moved to the main table clear (`FiniteFrame`'s `ClearMainO
 `ClearMainOt` from `FUN_800B068C`, which that hook does not see. In the hidden 16:9 runs (`warp 2/4/7`) the sand
 then filled both margins at the serve, with no wedge.
 
-The fix is not landed. An unpaced 16:9 attract run (no warp) stops at field 10978, the same field in every run:
-`the walk from 0x800A8584 at field 10978 never entered node 0x800A857C` (entry +0xFF4, order 0). In that field
-the camera cuts and three side cells go in instead of one. A check at insert time found the entry on the chain
-from the root, and the walk runs 2 ms later in the same field. So guest code between the floor draw and that walk
-relinks the table around the entry, or a guest `DrawOTag` walks a chain that does not pass it. A temporary
-wrapper on `DrawOTag` (`0x8007C998`) that dumps the chain at that field was built but not run to the end.
+## Resolved (2026-12-25)
 
-The tried change, with its temporary diagnostics (lines marked `DIAG`), is kept untracked as
-`scratch/t3-0037/ground-grid-sides.patch`. It also covers `FiniteFrame::kDescriptorOtBase`/`kDescriptorTableRoot`
-and the shared sine/cosine in `guest_arith.h`.
-
-## Next
-
-Dump the chain at field 10978's walk. Find the guest write that takes entry +0xFF4 off it, then place the side
-cells where retail's own order-0 cells are drawn. Move the table discard into a `ClearMainOt` override, so that
-every caller (including `FUN_800B068C`) drops its table's host packets.
+The entry the earlier attempt lost: `FUN_80029A28` links the finished table past its empty entries, to save the console's
+DMA time, so a side cell named an entry that was no longer on the chain. `MainTable` keeps that function's reordering and
+leaves the empty entries in, and a table's host packets are dropped where the guest clears it (`FUN_800817F8`). With that
+the grid's copies at its sides go in, and the sand reaches both edges of the picture at the serve and during play.

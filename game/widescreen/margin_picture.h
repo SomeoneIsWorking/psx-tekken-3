@@ -1,4 +1,4 @@
-// Whether a frame holds picture beside the display buffer: only the stage clipper draws into the margins.
+// Whether a frame holds picture beside the display buffer: only the stage draws into the margins.
 #pragma once
 
 #include "frame/finite_frame.h"
@@ -10,10 +10,10 @@ class Core;
 
 namespace tekken3::widescreen {
 
-// A buffer whose last mode body ran the stage clipper (FUN_8006CC28) holds the widened world in its margins; every
-// other body draws a 4:3 2D layout (cards, title, menus, character select, the VS screen) and pillarboxes. The
-// answer belongs to the buffer, not the field: the frame callback draws g_PriorBuffer's table, which a round end
-// (mode 8 phase 5) draws again while the next body fills the other buffer.
+// A buffer whose last mode body drew the stage (the clipper FUN_8006CC28, or a StageDraw branch without it) holds the
+// widened world in its margins; every other body draws a 4:3 2D layout (cards, title, menus, character select, the VS
+// screen) and pillarboxes. The answer belongs to the buffer, not the field: the frame callback draws g_PriorBuffer's
+// table, which a round end (mode 8 phase 5) draws again while the next body fills the other buffer.
 class MarginPicture {
 public:
   void stageDrawn() {

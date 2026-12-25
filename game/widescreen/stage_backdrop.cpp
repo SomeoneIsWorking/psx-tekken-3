@@ -40,8 +40,6 @@ constexpr std::uint32_t kCameraZ = 0x800A85DCu;
 constexpr std::uint32_t kCameraYaw = 0x800A85C4u;
 constexpr std::uint32_t kApplyMatrix = 0x80081E78u;
 constexpr std::int32_t kViewDepth = 0x9C4;
-constexpr std::uint32_t kSinTable = 0x8001E8C4u;
-constexpr std::uint32_t kCosTable = 0x8001F0C4u;
 
 // The side-scrolling overlay's backdrop state (resident while game type 8 runs).
 constexpr std::uint32_t kMapColumns = 0x800B6B94u;
@@ -59,9 +57,6 @@ constexpr std::uint32_t kMarkerBufferStride = 0x30u;
 constexpr std::uint32_t kPrimitiveBlock = 0x800ADD58u;
 constexpr std::uint32_t kSpriteBufferStride = 0x348u;
 
-constexpr std::uint32_t kDescriptorOtBase = 0x4u;
-constexpr std::uint32_t kDescriptorTableRoot = 0x10u;
-
 constexpr std::int32_t kTile = 64;
 constexpr std::int32_t kFixed = 12;
 constexpr std::int32_t kRetailColumns = 7;
@@ -74,8 +69,9 @@ constexpr std::uint32_t kMarkerWords = 3u;
 constexpr std::uint32_t kSkyWords = 3u;
 
 // Tekken Ball's overlay (resident while game type 7 runs): FUN_800B5A48 draws nothing while 0x800AFAC0 is 1, and
-// StageDraw calls it only while 0x800AFAA0 is clear.
-constexpr std::uint32_t kStageDrawAlternate = 0x800AFAA0u;
+// StageDraw calls it only while 0x800AFAA0 is clear. That byte holds a bit per player who is True Ogre: his stage is
+// the ground on a black tile over the whole buffer (FUN_80048374), with no clipped primitive.
+constexpr std::uint32_t kDarkStage = 0x800AFAA0u;
 constexpr std::uint32_t kBallState = 0x800AFAC0u;
 constexpr std::uint32_t kBallHidden = 1u;
 constexpr std::uint32_t kBallMapColumns = 0x800B6660u;
@@ -115,6 +111,27 @@ std::int32_t floorMod(std::int32_t value, std::int32_t modulus) {
   return rest < 0 ? rest + modulus : rest;
 }
 
+struct MapColumn {
+  std::int32_t column = 0;
+  bool mirrored = false;
+};
+
+// The map column drawn `column` columns right of retail's first. The panorama's two ends do not join, and retail
+// starts past them, so a margin past an end shows the picture mirrored there.
+MapColumn panoramaColumn(std::int32_t firstMapColumn, std::int32_t column, std::int32_t mapColumns) {
+  const std::int32_t at = firstMapColumn + column;
+  const std::int32_t lastMapColumn = firstMapColumn + kBallRetailColumns - 1;
+  const std::int32_t start = firstMapColumn - floorMod(firstMapColumn, mapColumns);
+  const std::int32_t end = lastMapColumn - floorMod(lastMapColumn, mapColumns) + mapColumns;
+  if (at < start) {
+    return {floorMod(2 * start - 1 - at, mapColumns), true};
+  }
+  if (at >= end) {
+    return {floorMod(2 * end - 1 - at, mapColumns), true};
+  }
+  return {floorMod(at, mapColumns), false};
+}
+
 // A 20.12 coordinate as the guest truncates it toward zero.
 std::int32_t whole(std::int32_t fixed) {
   return (fixed < 0 ? fixed + 0xFFF : fixed) >> kFixed;
@@ -127,8 +144,12 @@ std::uint32_t screenWord(std::int32_t x, std::int32_t y) {
 // A packet word count from its tag, checked against what the backdrop's packets are.
 void requireWords(Core &core, std::uint32_t packet, std::uint32_t words, const char *what) {
   if ((core.mem_r32(packet) >> 24u) != words) {
-    lucent::error("wide", "Tekken 3 backdrop {} at 0x{:08X} carries {} words, not {}", what, packet,
-                  core.mem_r32(packet) >> 24u, words);
+    lucent::error("wide",
+                  "Tekken 3 backdrop {} at 0x{:08X} carries {} words, not {}",
+                  what,
+                  packet,
+                  core.mem_r32(packet) >> 24u,
+                  words);
     std::abort();
   }
 }
@@ -149,17 +170,17 @@ std::int32_t horizonY(Core &core, std::uint32_t entryRa, std::int32_t tx, std::i
   core.r[31] = entryRa;
   psx::cpu::callGuestNow(core, "Tekken3 backdrop view", kComposeLocalMatrix, kView, frame + kMatrix);
   core.r[31] = entryRa;
-  psx::cpu::callGuestNow(
-      core, "Tekken3 backdrop horizon", kRotTransPers, frame + kAngles, frame + kScreenXY, frame + kDepth,
-      frame + kFlag);
+  psx::cpu::callGuestNow(core,
+                         "Tekken3 backdrop horizon",
+                         kRotTransPers,
+                         frame + kAngles,
+                         frame + kScreenXY,
+                         frame + kDepth,
+                         frame + kFlag);
   const auto y = static_cast<std::int16_t>(core.mem_r16(frame + kScreenXY + 2u));
   core.r[29] = callerSp;
   core.r[31] = entryRa;
   return y;
-}
-
-std::int16_t tableAt(Core &core, std::uint32_t table, std::uint32_t angle) {
-  return static_cast<std::int16_t>(core.mem_r16(table + (angle & 0xFFFu) * 2u));
 }
 
 // FUN_800B5A48's scroll in [0, span): the camera in view space through FUN_80081E78, along the yaw, over the divisor,
@@ -172,15 +193,15 @@ std::int32_t ballScroll(Core &core, std::uint32_t entryRa, std::int32_t span) {
   core.mem_w32(frame + kCameraVector + 4u, core.mem_r32(kCameraY));
   core.mem_w32(frame + kCameraVector + 8u, core.mem_r32(kCameraZ));
   core.r[31] = entryRa;
-  psx::cpu::callGuestNow(core, "Tekken3 ball backdrop camera", kApplyMatrix, kView, frame + kCameraVector,
-                         frame + kViewVector);
+  psx::cpu::callGuestNow(
+      core, "Tekken3 ball backdrop camera", kApplyMatrix, kView, frame + kCameraVector, frame + kViewVector);
   const std::int32_t viewX = s32(core, frame + kViewVector);
   const std::int32_t viewZ = s32(core, frame + kViewVector + 8u);
   core.r[29] = callerSp;
   core.r[31] = entryRa;
   const std::int32_t yaw = s32(core, kCameraYaw);
-  const std::int32_t along = mul32(viewX, tableAt(core, kCosTable, static_cast<std::uint32_t>(yaw))) +
-                             mul32(viewZ, tableAt(core, kSinTable, static_cast<std::uint32_t>(yaw)));
+  const std::int32_t along = mul32(viewX, cosine(core, static_cast<std::uint32_t>(yaw))) +
+                             mul32(viewZ, sine(core, static_cast<std::uint32_t>(yaw)));
   const std::int32_t scroll =
       ((along / s32(core, kBallScrollDivisor)) >> kFixed) + ((s32(core, kBallYawAtState) - yaw) >> 1);
   const std::int32_t wrapped = scroll % span;
@@ -198,15 +219,18 @@ void StageBackdrop::stageDrawOverride(Core *core) {
   const bool guarded = core->mem_r32(kCallbackRenderGuard) != 0;
   const std::uint32_t gameType = core->mem_r32(kGameType);
   const bool scrolling = !guarded && gameType == kSideScrollGameType;
-  const bool ball = !guarded && gameType == kBallGameType && core->mem_r8(kStageDrawAlternate) == 0 &&
-                    core->mem_r32(kBallState) != kBallHidden;
+  const bool dark = !guarded && !scrolling && core->mem_r8(kDarkStage) != 0;
+  const bool ball = !guarded && gameType == kBallGameType && !dark && core->mem_r32(kBallState) != kBallHidden;
   psx::cpu::callOriginalToReturn(
       *core, kStageDraw, psx::cpu::ExecutionBudget::currentTurn(*core), "Tekken3::stageDraw original");
   core->r[31] = entryRa;
-  if (!scrolling && !ball) {
+  if (!scrolling && !ball && !dark) {
     return;
   }
   session(*core).marginPicture.stageDrawn();
+  if (dark) {
+    return;
+  }
   const psx::present::GuestProjectionPlan &plan = session(*core).projectionPlan;
   if (!plan.widescreen()) {
     return;
@@ -233,10 +257,10 @@ void StageBackdrop::submitScrollColumns(Core &core, int leftColumn, int rightCol
   }
   const std::int32_t divisor = s32(core, kScrollDivisor);
   const std::uint32_t angle = core.mem_r32(kSlopeAngle) & 0xFFFu;
-  const auto sine = static_cast<std::int16_t>(core.mem_r16(kSinTable + angle * 2u));
-  const auto cosine = static_cast<std::int16_t>(core.mem_r16(kCosTable + angle * 2u));
-  if (divisor == 0 || mapColumns <= 0 || cosine == 0) {
-    lucent::error("wide", "Tekken 3 backdrop divisor {}, map columns {}, cosine {}", divisor, mapColumns, cosine);
+  const std::int16_t slopeSine = sine(core, angle);
+  const std::int16_t slopeCosine = cosine(core, angle);
+  if (divisor == 0 || mapColumns <= 0 || slopeCosine == 0) {
+    lucent::error("wide", "Tekken 3 backdrop divisor {}, map columns {}, cosine {}", divisor, mapColumns, slopeCosine);
     std::abort();
   }
   const std::int32_t span = mapColumns * kTile;
@@ -246,11 +270,12 @@ void StageBackdrop::submitScrollColumns(Core &core, int leftColumn, int rightCol
   }
   const std::int32_t firstColumn = scroll / kTile;
   const std::int32_t firstX = firstColumn * kTile - scroll;
-  const std::int32_t slope = mul32(0xC0000 / cosine, sine);
+  const std::int32_t slope = mul32(0xC0000 / slopeCosine, slopeSine);
   const std::int32_t phase = (scroll / 192) * 192 - scroll;
   const std::int32_t topY = static_cast<std::int32_t>(
-      (static_cast<std::uint32_t>(horizonY(core, core.r[31], s32(core, kCameraX), 0, kViewDepth) - rows * kTile) << kFixed) +
-      static_cast<std::uint32_t>(mul32((0xB8000 - phase * (1 << kFixed)) / cosine, sine)));
+      (static_cast<std::uint32_t>(horizonY(core, core.r[31], s32(core, kCameraX), 0, kViewDepth) - rows * kTile)
+       << kFixed) +
+      static_cast<std::uint32_t>(mul32((0xB8000 - phase * (1 << kFixed)) / slopeCosine, slopeSine)));
 
   const std::uint32_t sprites = primitives + buffer * kSpriteBufferStride;
   requireWords(core, sprites, kSpriteWords, "sprite");
@@ -322,13 +347,11 @@ void StageBackdrop::submitScrollColumns(Core &core, int leftColumn, int rightCol
     return;
   }
   const std::uint32_t descriptor = core.mem_r32(FiniteFrame::kCurrentBuffer);
-  const std::uint32_t root = core.mem_r32(descriptor + kDescriptorTableRoot);
-  const std::uint32_t bucket = core.mem_r32(descriptor + kDescriptorOtBase) + core.mem_r32(kBucket) * 4u;
+  const std::uint32_t root = core.mem_r32(descriptor + FiniteFrame::kDescriptorTableRoot);
+  const std::uint32_t bucket = core.mem_r32(descriptor + FiniteFrame::kDescriptorOtBase) + core.mem_r32(kBucket) * 4u;
   const std::uint32_t node = psx::gpu::guestAddressOf(core.mem_r32(bucket) & psx::gpu::kOtNextAddressMask);
-  core.hostPackets.discard(root);
   core.hostPackets.insertBefore(core, root, node, words);
 }
-
 
 // FUN_800B5A48's loop over the columns whose 32 pixels meet the canvas outside retail's fifteen, and the sky TILE's
 // margins. Retail starts at x = 32 * (scroll / 32) - scroll at map column scroll / 32 plus the court's offset, and
@@ -341,8 +364,8 @@ void StageBackdrop::submitBallColumns(Core &core, int leftColumn, int rightColum
     return;
   }
   if (mapColumns <= 0 || s32(core, kBallScrollDivisor) == 0) {
-    lucent::error("wide", "Tekken 3 ball backdrop map columns {}, divisor {}", mapColumns,
-                  s32(core, kBallScrollDivisor));
+    lucent::error(
+        "wide", "Tekken 3 ball backdrop map columns {}, divisor {}", mapColumns, s32(core, kBallScrollDivisor));
     std::abort();
   }
   const std::uint32_t entryRa = core.r[31];
@@ -354,12 +377,14 @@ void StageBackdrop::submitBallColumns(Core &core, int leftColumn, int rightColum
   const std::int32_t firstX = (scroll / kBallTile) * kBallTile - scroll;
 
   const std::int32_t yaw = s32(core, kCameraYaw);
-  const std::int32_t sine = tableAt(core, kSinTable, static_cast<std::uint32_t>(yaw));
-  const std::int32_t cosine = tableAt(core, kCosTable, static_cast<std::uint32_t>(yaw));
-  const std::int32_t topY =
-      horizonY(core, entryRa, (s32(core, kCameraX) + mul32(sine, -kBallDepthOffset)) >> kFixed, kBallHeight,
-               (s32(core, kCameraZ) + mul32(cosine, kBallDepthOffset)) >> kFixed) -
-      rows * kBallTile;
+  const std::int32_t yawSine = sine(core, static_cast<std::uint32_t>(yaw));
+  const std::int32_t yawCosine = cosine(core, static_cast<std::uint32_t>(yaw));
+  const std::int32_t topY = horizonY(core,
+                                     entryRa,
+                                     (s32(core, kCameraX) + mul32(yawSine, -kBallDepthOffset)) >> kFixed,
+                                     kBallHeight,
+                                     (s32(core, kCameraZ) + mul32(yawCosine, kBallDepthOffset)) >> kFixed) -
+                            rows * kBallTile;
 
   const std::uint32_t sprites = primitives + buffer * kBallSpriteBufferStride;
   requireWords(core, sprites, kSpriteWords, "ball sprite");
@@ -367,18 +392,27 @@ void StageBackdrop::submitBallColumns(Core &core, int leftColumn, int rightColum
   const std::uint32_t spriteSize = core.mem_r32(sprites + 16u);
   const std::uint32_t tileWords = core.mem_r32(kBallTileWords);
   const std::uint32_t tileCluts = core.mem_r32(kBallTileCluts);
-  const auto spriteAt = [&](std::int32_t row, std::int32_t column, std::int32_t x, std::int32_t y,
-                            std::vector<std::uint32_t> &words) {
-    const std::uint32_t tile =
-        static_cast<std::uint32_t>(floorMod(firstMapColumn + column, mapColumns) + row * mapColumns) * 2u;
-    const std::uint32_t texel = core.mem_r16(tileWords + tile);
-    const std::uint32_t clut = core.mem_r16(tileCluts + tile);
-    words.push_back(kDrawModeDither | ((texel >> 8u) & 0x10u) | ((texel >> 8u) & 0xFu));
-    words.push_back(spriteCode);
-    words.push_back(screenWord(x, y));
-    words.push_back((clut << 16u) | (((texel & 0x38u) << 2u) << 8u) | ((texel & 7u) << 5u));
-    words.push_back(spriteSize);
-  };
+  const auto spriteAt =
+      [&](std::int32_t row, std::int32_t column, std::int32_t x, std::int32_t y, std::vector<std::uint32_t> &words) {
+        const MapColumn source = panoramaColumn(firstMapColumn, column, mapColumns);
+        const std::uint32_t tile = static_cast<std::uint32_t>(source.column + row * mapColumns) * 2u;
+        const std::uint32_t texel = core.mem_r16(tileWords + tile);
+        const std::uint32_t clut = core.mem_r16(tileCluts + tile);
+        const std::uint32_t texture = (clut << 16u) | (((texel & 0x38u) << 2u) << 8u) | ((texel & 7u) << 5u);
+        words.push_back(kDrawModeDither | ((texel >> 8u) & 0x10u) | ((texel >> 8u) & 0xFu));
+        if (!source.mirrored) {
+          words.insert(words.end(), {spriteCode, screenWord(x, y), texture, spriteSize});
+          return;
+        }
+        // A sprite cannot be turned over, so the tile goes in a texel column at a time.
+        for (std::int32_t strip = 0; strip < kBallTile; ++strip) {
+          words.insert(words.end(),
+                       {spriteCode,
+                        screenWord(x + strip, y),
+                        texture + static_cast<std::uint32_t>(kBallTile - 1 - strip),
+                        (spriteSize & 0xFFFF0000u) | 1u});
+        }
+      };
 
   // Retail's first sprite is its first drawn row's column 0; a recomputed scroll that does not land on it is a
   // wrong reading of FUN_800B5A48, not a picture to show.
@@ -390,8 +424,12 @@ void StageBackdrop::submitBallColumns(Core &core, int leftColumn, int rightColum
     std::vector<std::uint32_t> expected;
     spriteAt(row, 0, firstX, y, expected);
     if (core.mem_r32(sprites + 8u) != expected[2] || core.mem_r32(sprites + 12u) != expected[3]) {
-      lucent::error("wide", "Tekken 3 ball backdrop column 0 is xy {:08X} uv {:08X}, retail drew {:08X} {:08X}",
-                    expected[2], expected[3], core.mem_r32(sprites + 8u), core.mem_r32(sprites + 12u));
+      lucent::error("wide",
+                    "Tekken 3 ball backdrop column 0 is xy {:08X} uv {:08X}, retail drew {:08X} {:08X}",
+                    expected[2],
+                    expected[3],
+                    core.mem_r32(sprites + 8u),
+                    core.mem_r32(sprites + 12u));
       std::abort();
     }
     break;
@@ -431,21 +469,23 @@ void StageBackdrop::submitBallColumns(Core &core, int leftColumn, int rightColum
   const std::uint32_t skyHeight = skySize & 0xFFFF0000u;
   std::vector<std::uint32_t> skyWords;
   if (leftColumn < skyX) {
-    skyWords.insert(skyWords.end(), {skyColour, screenWord(leftColumn, skyY),
-                                     skyHeight | static_cast<std::uint32_t>(skyX - leftColumn)});
+    skyWords.insert(
+        skyWords.end(),
+        {skyColour, screenWord(leftColumn, skyY), skyHeight | static_cast<std::uint32_t>(skyX - leftColumn)});
   }
   if (skyX + skyWidth < rightColumn) {
-    skyWords.insert(skyWords.end(), {skyColour, screenWord(skyX + skyWidth, skyY),
-                                     skyHeight | static_cast<std::uint32_t>(rightColumn - skyX - skyWidth)});
+    skyWords.insert(skyWords.end(),
+                    {skyColour,
+                     screenWord(skyX + skyWidth, skyY),
+                     skyHeight | static_cast<std::uint32_t>(rightColumn - skyX - skyWidth)});
   }
 
   const std::uint32_t descriptor = core.mem_r32(FiniteFrame::kCurrentBuffer);
-  const std::uint32_t root = core.mem_r32(descriptor + kDescriptorTableRoot);
-  const std::uint32_t otBase = core.mem_r32(descriptor + kDescriptorOtBase);
+  const std::uint32_t root = core.mem_r32(descriptor + FiniteFrame::kDescriptorTableRoot);
+  const std::uint32_t otBase = core.mem_r32(descriptor + FiniteFrame::kDescriptorOtBase);
   const auto head = [&](std::uint32_t bucket) {
     return psx::gpu::guestAddressOf(core.mem_r32(otBase + bucket * 4u) & psx::gpu::kOtNextAddressMask);
   };
-  core.hostPackets.discard(root);
   if (!words.empty()) {
     core.hostPackets.insertBefore(core, root, head(kBallSpriteBucket), words);
   }

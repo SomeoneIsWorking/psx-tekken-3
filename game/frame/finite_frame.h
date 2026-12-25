@@ -67,6 +67,9 @@ public:
   static constexpr std::uint32_t kBufferDescriptors = 0x800A8590u;
   static constexpr std::uint32_t kBufferDescriptorSize = 20u;
   static constexpr std::uint32_t kBufferCount = 2u;
+  // A descriptor's ordering table base and its DrawOTag root, as the frame callback (FUN_800817C8) passes it.
+  static constexpr std::uint32_t kDescriptorOtBase = 0x4u;
+  static constexpr std::uint32_t kDescriptorTableRoot = 0x10u;
   // g_CurrentBuffer: the buffer descriptor the mode body draws into.
   static constexpr std::uint32_t kCurrentBuffer = 0x800A8C54u;
   // g_PriorBuffer: the descriptor whose ordering table the frame callback draws; the barrier moves it to the
@@ -74,7 +77,7 @@ public:
   static constexpr std::uint32_t kPriorBuffer = 0x8009BC60u;
 
   // The non-returning 0x80028BA0 prologue; the initializers it calls run from `step`.
-  // Which of the two descriptors  is; none before the guest has published one.
+  // Which of the two descriptors `descriptor` is; none before the guest has published one.
   [[nodiscard]] static std::optional<std::uint32_t> bufferIndex(std::uint32_t descriptor);
 
   static void runBootPrefix(Machine &machine);

@@ -1,4 +1,5 @@
-// The ground tile grid (FUN_80048FF8): its per-quad horizontal reject widened to the canvas columns.
+// The ground tile grid (FUN_80048FF8): its per-quad horizontal reject widened to the canvas columns, and the grid one
+// width to each side drawn into the margins, where the canvas sees past its sides.
 #pragma once
 
 #include "guest_widescreen_projection.h"

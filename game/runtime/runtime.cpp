@@ -6,7 +6,9 @@
 #include "frame/frame_driver.h"
 #include "game.h"
 #include "movie/title_movie.h"
+#include "render/fighter_joints.h"
 #include "render/gpu_queue_timeout.h"
+#include "render/main_table.h"
 #include "runtime/controls.h"
 #include "runtime/session.h"
 #include "save/progress_save.h"
@@ -42,6 +44,8 @@ void Runtime::registerOverrides(Game &game) {
   cd::installOverrides(game.core);
   movie::installOverrides(game.core);
   render::installOverrides(game.core);
+  render::FighterJoints::installOverrides(game.core);
+  render::MainTable::installOverrides(game.core);
   save::ProgressSave::installOverrides(game.core);
   ui::OptionsMenu::installOverrides(game.core);
   ui::PauseMenu::installOverrides(game.core);

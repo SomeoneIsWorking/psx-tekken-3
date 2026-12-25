@@ -9,13 +9,10 @@ namespace {
 
 using frame::FiniteFrame;
 
-// The descriptor's DrawOTag root, as the frame callback (FUN_800817C8) passes it.
-constexpr std::uint32_t kDescriptorTableRoot = 0x10u;
-
 // Whether any packet of the table draws a polygon, line or rectangle. A body that draws nothing still links the
 // per-frame VRAM copy and a no-op (0x80098C64, 0x80098C78).
 bool tableDraws(Core &core, std::uint32_t descriptor) {
-  psx::gpu::OrderingTableCursor cursor(core, core.mem_r32(descriptor + kDescriptorTableRoot));
+  psx::gpu::OrderingTableCursor cursor(core, core.mem_r32(descriptor + FiniteFrame::kDescriptorTableRoot));
   do {
     const psx::gpu::OtNode &node = cursor.node();
     for (unsigned word = 0; word < node.gp0WordCount();) {

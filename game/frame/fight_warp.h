@@ -38,9 +38,10 @@ public:
   static constexpr std::uint32_t kMenuEntries = 0x800B8E44u;
   static constexpr std::uint32_t kMenuEntryCount = 10u;
   static constexpr std::uint32_t kMenuEntryStride = 8u;
-  // Game types (g_GameType 0x800AFA88) whose first fight follows character select: arcade (one human, continue
-  // after a loss), VS (both human), Tekken Ball (menu-hidden until 0x80097F26 is set).
-  static constexpr std::array<std::uint32_t, 3> kGameTypes = {0u, 1u, 7u};
+  // Game types (g_GameType 0x800AFA88) whose first fight follows character select: arcade, VS (both human), team
+  // battle, time attack, survival, practice, Tekken Ball (menu-hidden until 0x80097F26 is set) and Tekken Force. The
+  // type left out is the theater.
+  static constexpr std::array<std::uint32_t, 8> kGameTypes = {0u, 1u, 2u, 3u, 4u, 5u, 7u, 8u};
   // Overlay mode 9 (0x8010FF4C): phase 1 waits on both players' FUN_8010DC30, phase 2 copies each human's choice.
   static constexpr std::uint16_t kOnePlayerSelectMode = 9u;
   static constexpr std::uint16_t kOnePlayerSelectWaiting = 1u;
@@ -52,8 +53,8 @@ public:
   static constexpr std::uint32_t kSelection = 0x800B8D58u;
   static constexpr std::uint32_t kSelectionStride = 0xACu;
   static constexpr std::uint32_t kSelectionChoice = 0x50u;
-  // FUN_8004F3B0 takes characters 0..21; 22 and above select the fallback.
-  static constexpr std::uint32_t kCharacterCount = 22u;
+  // Characters 0..20 are fighters. 21 is the Tekken Force enemies (Crow, Falcon, Hawk), drawn by that mode alone.
+  static constexpr std::uint32_t kCharacterCount = 21u;
 
   struct Request {
     std::uint32_t game = 0;

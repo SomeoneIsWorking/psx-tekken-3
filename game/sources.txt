@@ -8,7 +8,9 @@ game/frame/screen_skip.cpp
 game/frame/finite_frame.cpp
 game/frame/frame_driver.cpp
 game/movie/title_movie.cpp
+game/render/fighter_joints.cpp
 game/render/gpu_queue_timeout.cpp
+game/render/main_table.cpp
 game/runtime/controls.cpp
 game/runtime/runtime.cpp
 game/runtime/session.cpp

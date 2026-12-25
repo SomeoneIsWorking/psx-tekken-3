@@ -4,20 +4,14 @@ title: The round intro has no traced Start route
 symptom: each round opens with a camera intro and the round call the player does not control, and no route out of it on Start is known
 state_items: S012
 tags: tekken3,skip,fight
-status: open
+status: resolved
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-25
 ---
 
-## Known
+## Resolved (2026-12-25): nothing long to skip
 
-The VS screen before it is skipped (`ScreenSkip`, mode 8 phase 4 to 5). After phase 7 the fight is one mode 8
-phase, 8, whose body loops `FUN_8002AE58` (the per-field fight engine: both fighters, the camera, `StageDraw`,
-effects) while it returns 1; the intro is a state inside that engine, not a mode phase, and no Start test was seen
-in `FUN_8002AE58`'s own body.
-
-## Next
-
-Find the round state the intro runs in (the callees of `FUN_8002AE58` that read the round timer and the camera's
-intro pose, `FightCameraPose` `0x80064080`) and the store that ends it; skip only through that store, or record
-that the intro has no terminal transition but its timer.
+The round state is `0x80096F2C`, stepped by `FUN_8003CB84`. State 0 is the intro: it counts `0x80095460` to 91 fields
+(151 in the first round, `0x80095484` is 1) and stores state 1, the fight. That is 1.5 to 2.5 seconds, and it is the
+round call itself: the announcer and the text run on the same count, so a skip would cut them off. The long stretch
+after a round, the winner's pose (state 6, up to 300 fields), already ends on Start in the original.
