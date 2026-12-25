@@ -132,25 +132,27 @@ void drawLimbs(Core &core, std::uint32_t cluster, std::uint32_t limbs) {
   }
 }
 
+// Whether the player's touch buttons show the limbs: both punches have one picture and both kicks another, so the
+// game's own pictures stay, whose places in a cluster are the touch buttons'.
+bool byTouch(const Core &core) {
+  return core.game->hostInput.glyphs().family() == psx::input::PadFamily::Touch;
+}
+
 // Whether the prompts show the player's own keys: each limb has one, and the controller is not a PlayStation one.
 bool drawsKeys(Core &core) {
   const psx::input::GlyphSet &glyphs = core.game->hostInput.glyphs();
-  return glyphs.family() != psx::input::PadFamily::PlayStation && std::ranges::all_of(kLimbs, [&](std::uint16_t limb) {
+  return !byTouch(core) && glyphs.family() != psx::input::PadFamily::PlayStation &&
+         std::ranges::all_of(kLimbs, [&](std::uint16_t limb) {
            return glyphs.glyph(limb) != psx::input::kNoGlyph;
          });
 }
 
 // In the capitals the game's letters have; empty when the button has no key.
 std::string controlName(Core &core, std::uint16_t mask) {
-  psx::input::HostInput &input = core.game->hostInput;
-  const bool keyboard = input.glyphs().family() == psx::input::PadFamily::Keyboard;
-  const psx::input::KeyCode code = keyboard ? input.keys().keyFor(mask) : input.keys().padFor(mask);
   std::string name;
-  if (code != psx::input::kNoKey) {
-    for (const char letter : keyboard ? psx::input::KeyMap::describe({.keys = {code}}) : input.glyphs().padName(code)) {
-      if (letter == ' ' || std::isalnum(static_cast<unsigned char>(letter)) != 0) {
-        name += static_cast<char>(std::toupper(static_cast<unsigned char>(letter)));
-      }
+  for (const char letter : core.game->hostInput.glyphs().controlName(mask)) {
+    if (letter == ' ' || std::isalnum(static_cast<unsigned char>(letter)) != 0) {
+      name += static_cast<char>(std::toupper(static_cast<unsigned char>(letter)));
     }
   }
   return name;
@@ -189,7 +191,8 @@ std::span<const OutlineFont> PromptIcons::fonts() {
 }
 
 std::optional<std::uint8_t> PromptIcons::glyphFont(std::uint32_t packet) const {
-  if ((core_.mem_r32(packet + 4u) & 0xFF000000u) != kRawSprite || core_.mem_r32(packet + kSize) != kIconSize) {
+  if (byTouch(core_) || (core_.mem_r32(packet + 4u) & 0xFF000000u) != kRawSprite ||
+      core_.mem_r32(packet + kSize) != kIconSize) {
     return std::nullopt;
   }
   const std::uint32_t texel = core_.mem_r32(packet + kTexel);
