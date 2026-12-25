@@ -16,7 +16,7 @@ psxport plan 0282, step 7: every button the game draws or names is the one that 
 - "PUSH P1 START BUTTON", "PUSH P1 START" and "PUSH START+SELECT TO EXIT" name the keys, centred again.
 
 
-A PlayStation pad keeps the game's pictures. A touch screen shows the keyboard's keys until psxport has pictures of the touch buttons.
+A PlayStation pad keeps the game's pictures while each limb is on its own button; moved ones are named (psxport 0307). A touch screen shows the keyboard's keys until psxport has pictures of the touch buttons.
 
 ## Seen, 2026-12-24
 

@@ -79,5 +79,5 @@ for two people. Two people on one keyboard are not offered.
 
 The command list shows the limbs of a move as four discs in the places of the PlayStation's buttons. It shows the keys or buttons that are
 set instead, one above the other where two are pressed together, for the device used last; the arrows stay. The records page's buttons, and START and
-SELECT where the game writes them for the first player, follow too. A PlayStation controller keeps the original pictures. On a touch
+SELECT where the game writes them for the first player, follow too. A PlayStation controller keeps the original pictures until a limb is moved to another button. On a touch
 screen the keyboard's keys show until psxport has pictures of the touch buttons.

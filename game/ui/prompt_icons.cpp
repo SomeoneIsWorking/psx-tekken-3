@@ -27,14 +27,14 @@ constexpr std::uint32_t kPacket = 0x800ADF64u;
 constexpr std::array<std::uint16_t, 4> kLimbs{
     psx::input::kButtonSquare, psx::input::kButtonTriangle, psx::input::kButtonCross, psx::input::kButtonCircle};
 
-constexpr OutlineGlyph button(int u, int v, std::uint16_t mask) {
+constexpr OutlineGlyph button(int u, int v, std::uint16_t mask, bool padArt = true) {
   return {.u = static_cast<std::uint16_t>(u),
           .v = static_cast<std::uint16_t>(v),
           .width = 12,
           .height = 20,
           .face = psx::present::OutlineFace::Prompt,
           .button = mask,
-          .padArt = true};
+          .padArt = padArt};
 }
 
 constexpr std::array<OutlineGlyph, 4> kPageGlyphs{
@@ -42,10 +42,11 @@ constexpr std::array<OutlineGlyph, 4> kPageGlyphs{
 // The command list's own pictures lie on another page, which has none of single buttons: these are four pieces of its
 // clusters, never drawn as they are.
 constexpr int kPieceV = 230;
-constexpr std::array<OutlineGlyph, 4> kListGlyphs{button(0, kPieceV, kLimbs[0]),
-                                                  button(12, kPieceV, kLimbs[1]),
-                                                  button(24, kPieceV, kLimbs[2]),
-                                                  button(36, kPieceV, kLimbs[3])};
+constexpr std::array<OutlineGlyph, 4> kListGlyphs{button(0, kPieceV, kLimbs[0], false),
+                                                  button(12, kPieceV, kLimbs[1], false),
+                                                  button(24, kPieceV, kLimbs[2], false),
+                                                  button(36, kPieceV, kLimbs[3], false)};
+constexpr int kListWhite = 1; // of the outline CLUT, 0x7FB1
 constexpr const char *kFace = "FiraSans-Regular.ttf";
 constexpr std::array<OutlineFont, 2> kFonts{
     OutlineFont{.page = {.x = 960, .y = 256, .depth = psx::gpu::TexDepth::Indexed4},
@@ -55,7 +56,8 @@ constexpr std::array<OutlineFont, 2> kFonts{
     OutlineFont{.page = {.x = 384, .y = 0, .depth = psx::gpu::TexDepth::Indexed4},
                 .glyphs = kListGlyphs,
                 .textFace = kFace,
-                .symbolFace = kFace},
+                .symbolFace = kFace,
+                .buttonInk = kListWhite},
 };
 
 // A sprite of the game: its tag, colour, place, first texel with CLUT, and size.
@@ -138,13 +140,15 @@ bool byTouch(const Core &core) {
   return core.game->hostInput.glyphs().family() == psx::input::PadFamily::Touch;
 }
 
-// Whether the prompts show the player's own keys: each limb has one, and the controller is not a PlayStation one.
+// Whether the prompts show the player's own keys: each limb has one, and the game's own pictures are not already the
+// right ones.
 bool drawsKeys(Core &core) {
   const psx::input::GlyphSet &glyphs = core.game->hostInput.glyphs();
-  return !byTouch(core) && glyphs.family() != psx::input::PadFamily::PlayStation &&
-         std::ranges::all_of(kLimbs, [&](std::uint16_t limb) {
-           return glyphs.glyph(limb) != psx::input::kNoGlyph;
-         });
+  return !byTouch(core) && !std::ranges::all_of(kLimbs, [&](std::uint16_t limb) {
+    return glyphs.ownPicture(limb);
+  }) && std::ranges::all_of(kLimbs, [&](std::uint16_t limb) {
+    return glyphs.glyph(limb) != psx::input::kNoGlyph;
+  });
 }
 
 // In the capitals the game's letters have; empty when the button has no key.
