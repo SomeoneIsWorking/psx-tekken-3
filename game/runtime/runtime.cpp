@@ -98,6 +98,10 @@ bool Runtime::offersTitleSettingValue(Core &core, const psx::game::TitleIntSetti
          ui::OptionsMenu::offersRecords(core);
 }
 
+bool Runtime::keyboardPlaysAlone() const {
+  return ui::keyboardPlaysAlone();
+}
+
 const psx::present::GuestWidescreenProjection *Runtime::guestWidescreenProjection() const {
   return &projection_;
 }

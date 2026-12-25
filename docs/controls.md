@@ -71,7 +71,9 @@ the game's setup at its defaults for both players (`keepRetailLimbs`).
 
 ## Two players
 
-The port answers for one controller port: fights are against the computer, and a second keyboard player gets nothing.
+The first controller plays as player 1 together with the keyboard, and the second as player 2. With "Keyboard plays with: Nobody" on
+the Controls page, the keyboard (and the touch buttons) is player 1 alone and the first controller player 2, so one controller is enough
+for two people. Two people on one keyboard are not offered.
 
 ## The game's prompts
 

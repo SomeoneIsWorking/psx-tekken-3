@@ -22,6 +22,7 @@ work in `docs/issues/`. RE knowledge lives in the decomp `external/tekken3-decom
 | S014 | Controls of its own on keyboard, controller and touch screen, each changeable, the four attacks by the limb's name | partial | `game/runtime/controls.cpp`, `docs/controls.md` (plan 0041): limbs and pairs reached the fight from keys, a trigger and a touch button on 2026-12-24; the game's KEY CONFIG stays at its defaults; the command lists, records page and title words show the set keys (plan 0043). Open: a second player, a phone, a whole fight |
 | S015 | One options menu in the game's own look, opened by OPTION MODE, by OPTIONS in the pause menu and by Esc, with the game's own options and records | verified | `game/ui/`, `assets/menu/` (plan 0042): seen 2026-12-24 from each place, values in the game's bytes; Tekken Ball's pause menu not seen |
 | S016 | The player can save and load at any moment (F5, F9, the Saves page) | verified | `Runtime::quickSaves`, `quickSaveReady` (plan 0044): seen on 2026-12-24 on the title, in a fight, from another fight and from a fresh start |
+| S017 | Two people fight each other, with two controllers or keyboard and controller | partial | `Runtime::padPorts`, `keyboardPlaysAlone` (psxport issue 0255): seen on 2026-12-25 in `warp 1/0/1`, the second controller walks, punches, crouches and kicks with Law while the first moves Paul. Not seen: the "Keyboard plays with" row, real controllers, the way there from the title | S014 | G001 |
 
 ## Current focus
 

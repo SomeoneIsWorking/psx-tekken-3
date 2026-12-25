@@ -25,6 +25,7 @@ psx::config::Var<long> cvCursorHold("PSXPORT_TEKKEN3_CURSOR_HOLD", 0, psx::confi
 psx::config::Var<long> cvQuickSelect("PSXPORT_TEKKEN3_QUICK_SELECT", 0, psx::config::kSaved);
 psx::config::Var<long> cvMusic("PSXPORT_TEKKEN3_MUSIC", 0, psx::config::kSaved);
 psx::config::Var<long> cvStereo("PSXPORT_TEKKEN3_STEREO", 1, psx::config::kSaved);
+psx::config::Var<long> cvKeyboardPlayer("PSXPORT_TEKKEN3_KEYBOARD_PLAYER", 0, psx::config::kSaved);
 const psx::config::Registration kRegistration{cvDifficulty,
                                               cvFightCount,
                                               cvRoundTime,
@@ -33,7 +34,8 @@ const psx::config::Registration kRegistration{cvDifficulty,
                                               cvCursorHold,
                                               cvQuickSelect,
                                               cvMusic,
-                                              cvStereo};
+                                              cvStereo,
+                                              cvKeyboardPlayer};
 
 constexpr std::array<const char *, 3> kDifficulties{"Easy", "Medium", "Hard"};
 constexpr std::array<const char *, 5> kFightCounts{"1", "2", "3", "4", "5"};
@@ -42,6 +44,7 @@ constexpr std::array<const char *, 6> kRoundTimes{
 constexpr std::array<const char *, 2> kNoYes{"No", "Yes"};
 constexpr std::array<const char *, 3> kMusic{"Remixed", "Arcade", "Off in fights"};
 constexpr std::array<const char *, 2> kSpeakers{"Mono", "Stereo"};
+constexpr std::array<const char *, 2> kKeyboardPlayers{"The first controller", "Nobody"};
 
 constexpr psx::game::TitleIntSetting
 choice(const char *id, const char *label, psx::config::Var<long> &var, std::span<const char *const> labels) {
@@ -53,7 +56,7 @@ choice(const char *id, const char *label, psx::config::Var<long> &var, std::span
           .labels = labels};
 }
 
-const std::array<psx::game::TitleIntSetting, 10> kSettings{{
+const std::array<psx::game::TitleIntSetting, 11> kSettings{{
     choice("difficulty", "Difficulty", cvDifficulty, kDifficulties),
     choice("fight_count", "Rounds to win", cvFightCount, kFightCounts),
     choice("round_time", "Round time", cvRoundTime, kRoundTimes),
@@ -64,6 +67,7 @@ const std::array<psx::game::TitleIntSetting, 10> kSettings{{
     choice("music", "Music", cvMusic, kMusic),
     choice("speakers", "Speakers", cvStereo, kSpeakers),
     recordsRow(),
+    choice("keyboard_player", "Keyboard plays with", cvKeyboardPlayer, kKeyboardPlayers),
 }};
 
 // Where the game keeps each, in the order above.
@@ -126,6 +130,10 @@ void adoptSave(Core &core) {
 
 std::span<const psx::game::TitleIntSetting> gameOptionSettings() {
   return kSettings;
+}
+
+bool keyboardPlaysAlone() {
+  return cvKeyboardPlayer.get() != 0;
 }
 
 void GameOptions::follow(Core &core) {
