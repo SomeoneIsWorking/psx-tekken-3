@@ -23,6 +23,7 @@ work in `docs/issues/`. RE knowledge lives in the decomp `external/tekken3-decom
 | S015 | One options menu in the game's own look, opened by OPTION MODE, by OPTIONS in the pause menu and by Esc, with the game's own options and records | verified | `game/ui/`, `assets/menu/` (plan 0042): seen 2026-12-24 from each place, values in the game's bytes; Tekken Ball's pause menu not seen |
 | S016 | The player can save and load at any moment (F5, F9, the Saves page) | verified | `Runtime::quickSaves`, `quickSaveReady` (plan 0044): seen on 2026-12-24 on the title, in a fight, from another fight and from a fresh start |
 | S017 | Two people fight each other, with two controllers or keyboard and controller | partial | `Runtime::padPorts`, `keyboardPlaysAlone` (psxport issue 0255): seen on 2026-12-25 in `warp 1/0/1`, the second controller walks, punches, crouches and kicks with Law while the first moves Paul. Not seen: the "Keyboard plays with" row, real controllers, the way there from the title |
+| S018 | One way into the menus: Esc pauses a fight, closes the pause menu from any row and closes the command list; the cards are skipped with Esc, Enter or Space; the port's menu opens from OPTIONS, with Game speed under Gameplay | verified | seen in an arcade fight (psxport plan 0310, 2026-12-26) |
 
 ## Current focus
 

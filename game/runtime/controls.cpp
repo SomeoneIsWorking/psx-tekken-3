@@ -1,6 +1,7 @@
 #include "runtime/controls.h"
 
 #include "core.h"
+#include "frame/screen_skip.h"
 #include "host_input.h"
 
 #include <SDL3/SDL_scancode.h>
@@ -73,6 +74,10 @@ constexpr std::uint32_t kMode = 0x800AE204u;
 constexpr std::uint16_t kFightMode = 8u;
 constexpr std::uint32_t kGameType = 0x800AFA88u;
 constexpr std::uint32_t kPracticeType = 5u;
+// The player who paused the fight, or 0, and what PauseMenu shows: 2 the command list, which every button closes.
+constexpr std::uint32_t kPausedBy = 0x8009548Cu;
+constexpr std::uint32_t kPauseTaken = 0x80098A41u;
+constexpr std::uint8_t kCommandList = 2u;
 constexpr std::array<std::uint8_t, 8> kRetailCodes{0x0Cu, 0x0Cu, 0x0Cu, 0x0Cu, 0x01u, 0x03u, 0x02u, 0x00u};
 
 } // namespace
@@ -91,6 +96,24 @@ std::uint32_t touchButtonsShown(Core &core) {
   // Select does nothing in a fight, and on a 16:9 screen its button would stand on the second fighter's name.
   const bool fights = core.mem_r16(kMode) == kFightMode && core.mem_r32(kGameType) != kPracticeType;
   return fights ? kAll & ~kBack : kAll;
+}
+
+EscapeStep escapeStep(Core &core) {
+  if (core.mem_r16(kMode) != kFightMode) {
+    return {};
+  }
+  switch (core.mem_r32(kPausedBy)) {
+  case 0u:
+    return EscapeStep::pause(kButtonStart);
+  case 1u:
+    return EscapeStep::back(core.mem_r8(kPauseTaken) == kCommandList ? kButtonStart : kButtonSelect);
+  default:
+    return {}; // the other player's menu
+  }
+}
+
+bool skippable(Core &core) {
+  return frame::ScreenSkip::vsCardUp(core);
 }
 
 void keepRetailLimbs(Core &core) {

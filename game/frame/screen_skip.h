@@ -4,6 +4,8 @@
 
 #include <cstdint>
 
+class Core;
+
 namespace tekken3::frame {
 
 // Start on a held screen retail gives no Start route, taken through that screen's own terminal transition at a field
@@ -20,6 +22,7 @@ public:
   static constexpr std::uint32_t kPadEdges = 0x800ADF08u;
   static constexpr std::uint16_t kStartEdge = 0x800u;
 
+  static bool vsCardUp(Core &core);
   void apply(Machine &machine) const;
 };
 

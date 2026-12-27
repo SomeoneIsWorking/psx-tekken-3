@@ -1,7 +1,7 @@
 # Tekken 3's controls
 
 What the player does, and why each action sits where it does on keyboard, controller and touch screen. The keys are
-`game/runtime/controls.cpp`; every one can be changed in the port's menu (Esc, Controls). Sources: the published button list
+`game/runtime/controls.cpp`; every one can be changed in the port's menu (Options, Controls). Sources: the published button list
 ([psxdatacenter, SLUS-00402](https://psxdatacenter.com/games/U/T/SLUS-00402.html)) and the game's code (`PadParse 0x80029DC0`,
 `SelectConfirm 0x80053000`).
 
@@ -40,7 +40,9 @@ The camera moves by itself. Menus use the directions, Start or any limb to choos
 | Both Punches, Both Kicks | O, L, keypad 9 6 | the next key in each row |
 | Throw (left limbs) | H, keypad 1 | the side its limbs are on |
 | Throw (right limbs) | ;, keypad 2 | |
-| Pause, Confirm | Enter, P | |
+| Pause | Esc, Enter, P | Esc also closes the pause menu, from any row, and the command list |
+| Confirm | Enter | |
+| Skip a card or a movie | Esc, Enter, Space | A, B or Start on a controller too; the corner names Enter while one begins |
 | Back | Backspace, Tab | |
 | Speed Up | the key left of 1 | held, or on and off if the options say so; Tab, which other games have for it, is Back here |
 | Quick Save, Quick Load | F5, F9 | apart from the game's own saves; also on the menu's Saves page |

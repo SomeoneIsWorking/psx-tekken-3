@@ -48,6 +48,7 @@ constexpr std::uint32_t kCurrentBuffer = 0x800A8C54u;
 constexpr std::uint32_t kUp = 0x1000u;
 constexpr std::uint32_t kDown = 0x4000u;
 constexpr std::uint32_t kChoose = 0x8F0u;
+constexpr std::uint32_t kLeave = 0x100u; // Select, which retail leaves unread: CANCEL from every row
 constexpr std::uint32_t kMoveSound = 0x546Cu;
 constexpr std::uint32_t kChooseSound = 0x50F4u;
 
@@ -150,8 +151,11 @@ void step(Core &core, Drawing &drawing, std::uint32_t player, std::span<const st
     cursor = (cursor + 1u) % rows.size();
     drawing.sound(kMoveSound);
   }
+  if ((edges & kLeave) != 0u) {
+    cursor = 0u;
+  }
   core.mem_w8(kCursor, static_cast<std::uint8_t>(cursor));
-  if ((edges & kChoose) == 0u) {
+  if ((edges & (kChoose | kLeave)) == 0u) {
     return;
   }
   drawing.sound(kChooseSound);

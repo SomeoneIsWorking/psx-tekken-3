@@ -1,8 +1,14 @@
 #include "frame/screen_skip.h"
 
+#include "core.h"
+
 #include <lucent/log.h>
 
 namespace tekken3::frame {
+
+bool ScreenSkip::vsCardUp(Core &core) {
+  return core.mem_r16(kMode) == kFightMode && core.mem_r16(kPhase) == kVsHold;
+}
 
 void ScreenSkip::apply(Machine &machine) const {
   if (machine.read16(kMode) != kFightMode || machine.read16(kPhase) != kVsHold) {

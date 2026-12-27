@@ -81,6 +81,14 @@ std::uint32_t Runtime::touchButtonsShown(Core &core) const {
   return tekken3::touchButtonsShown(core);
 }
 
+psx::input::EscapeStep Runtime::escapeStep(Core &core) const {
+  return tekken3::escapeStep(core);
+}
+
+bool Runtime::skippable(Core &core) const {
+  return tekken3::skippable(core);
+}
+
 std::span<const psx::present::OutlineFont> Runtime::outlineFonts(Core &) const {
   return ui::PromptIcons::fonts();
 }
