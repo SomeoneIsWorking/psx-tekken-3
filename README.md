@@ -54,7 +54,7 @@ the saves. F11 switches full screen. Every key and button can be changed in that
 | Left Kick, Right Kick | J, K | A, B |
 | Both Punches, Both Kicks | O, L | Right bumper, right trigger |
 | Throws | H, ; | Left bumper, left trigger |
-| Pause, Confirm | Enter or P | Menu |
+| Pause | Esc, Enter or P | Menu |
 | Speed the game up | The key left of 1, held | None until you set one |
 | Quick save, quick load | F5, F9 | None until you set one |
 | Back | Backspace or Tab | View |
