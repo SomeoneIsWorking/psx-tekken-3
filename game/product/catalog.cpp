@@ -22,6 +22,7 @@ constexpr psx::host::TitleIdentity kTitleIdentity{
     .discEnvVar = "PSXPORT_TEKKEN3_DISC",
     .discExecutablePath = identity::kDiscExecutablePath,
     .discCrc32 = "8131AF42",
+    .firstRunPage = &psx::host::productFirstRunPage,
 };
 
 } // namespace

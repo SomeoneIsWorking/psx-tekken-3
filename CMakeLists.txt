@@ -42,6 +42,7 @@ psxport_add_product(
   SOURCES game/product/catalog.cpp
   LIBRARIES tekken3_game
 )
+psxport_add_first_run_page(tekken3_port DIR assets/first_run)
 add_dependencies(tekken3_port gen_gpu_shaders)
 target_compile_features(tekken3_port PRIVATE cxx_std_20)
 target_include_directories(tekken3_port PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/title_metadata")

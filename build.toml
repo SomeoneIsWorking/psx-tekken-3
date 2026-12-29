@@ -9,7 +9,22 @@ export_symbols = true
 # ./run.sh is the player's: a shown window, with psxport's menu and fonts.
 run_environment = { PSXPORT_SHOW_WINDOW = "1", PSXPORT_ASSET_DIR = "{psxport}" }
 values = { CATALOG = "tekken3::createCatalog", CATALOG_HEADER = "product/catalog.h" }
-sources = ["@game/sources.txt", "game/product/catalog.cpp"]
+sources = [
+  "@game/sources.txt",
+  "game/product/catalog.cpp",
+  "{out}/tekken3_menu_skin.cpp",
+  "{out}/first_run_page.cpp",
+]
+
+[[product.tekken3_port.generate]]
+command = ["python3", "{psxport}/tools/embed_menu_skin.py", "--name", "tekken3", "--dir", "assets/menu", "--out", "{out}"]
+outputs = ["tekken3_menu_skin.cpp", "tekken3_menu_skin.h"]
+inputs = ["{psxport}/tools/embed_menu_skin.py", "assets/menu/**"]
+
+[[product.tekken3_port.generate]]
+command = ["python3", "{psxport}/tools/embed_first_run_page.py", "--dir", "assets/first_run", "--out", "{out}/first_run_page.cpp"]
+outputs = ["first_run_page.cpp"]
+inputs = ["{psxport}/tools/embed_first_run_page.py", "{psxport}/tools/embed_menu_skin.py", "assets/first_run/**"]
 
 [[product.tekken3_port.templates]]
 template = "game/product/executable_identity.h.in"
