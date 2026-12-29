@@ -6,7 +6,7 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your Tekken 3 disc (.chd)",
+      "label": "Tekken 3 disc (.chd)",
       "help": "A .chd image of the original PlayStation disc of Tekken 3.",
       "formats": [
         {

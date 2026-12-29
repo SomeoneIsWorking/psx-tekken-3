@@ -29,7 +29,7 @@
 				<select-button toggle="widescreen" help="How the extra width is filled."><key>Widescreen</key><value></value></select-button>
 				<select-button toggle="ires" help="How finely the game is drawn. Higher is sharper and costs more."><key>Resolution</key><value></value></select-button>
 				<select-button toggle="fps60" help="Draws the frames in between, so motion is twice as smooth."><key>60 fps</key><value></value></select-button>
-				<select-button toggle="visual_packs" help="Uses the picture packs you have added."><key>Picture packs</key><value></value></select-button>
+				<select-button toggle="visual_packs" help="Uses the added picture packs."><key>Picture packs</key><value></value></select-button>
 				<select-button toggle="smooth_geometry" help="Rounds off the corners of curved shapes."><key>Smooth shapes</key><value></value></select-button>
 			</pane>
 
@@ -39,9 +39,9 @@
 				<select-button adjust="title:round_time" help="How long a round lasts. From the next fight on."><key>Round time</key><value></value></select-button>
 				<select-button adjust="title:guard_damage" help="Guarded attacks still hurt a little."><key>Damage through guard</key><value></value></select-button>
 				<select-button adjust="title:change_at_continue" help="After a lost arcade fight, choose another fighter."><key>Change fighter on continue</key><value></value></select-button>
-				<select-button adjust="title:cursor_hold" help="The character select starts on your last fighter."><key>Remember last fighter</key><value></value></select-button>
+				<select-button adjust="title:cursor_hold" help="The character select starts on the last fighter."><key>Remember last fighter</key><value></value></select-button>
 				<select-button adjust="title:quick_select" help="A shorter character select."><key>Quick select</key><value></value></select-button>
-				<select-button open="speed" help="Runs the game faster while you press a key."><key>Game speed</key></select-button>
+				<select-button open="speed" help="Runs the game faster while a key is pressed."><key>Game speed</key></select-button>
 			</pane>
 
 			<pane id="speed" title="Game speed">
@@ -61,7 +61,7 @@
 			</pane>
 
 			<pane id="saves" title="Saves">
-				<select-button action="quick_save" help="Keeps this very moment. Your saves in the game stay as they are."><key>Quick save</key></select-button>
+				<select-button action="quick_save" help="Keeps this very moment. The game's own saves stay as they are."><key>Quick save</key></select-button>
 				<select-button action="quick_load" help="Goes back to the last quick save."><key>Quick load</key></select-button>
 				<select-button action="quick_load_older" help="Goes back to the quick save before the last."><key>Load older quick save</key></select-button>
 				<select-button action="quick_load_undo" help="Goes back to the moment before the last quick load."><key>Undo quick load</key></select-button>
