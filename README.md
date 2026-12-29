@@ -73,7 +73,7 @@ first touch, stand clear of the gauges on a wide phone, and can be moved and res
 
 ## Known problems
 
-In v0.5.1, the current release:
+In v0.5.2, the current release:
 
 - **Testing so far is light.** Arcade, VS and Tekken Ball fights start and run; no mode has been played through to its
   ending in this port.
